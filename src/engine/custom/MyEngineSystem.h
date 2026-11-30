@@ -5,6 +5,7 @@
 #include "../EngineCommon.h"
 
 #include <vector>
+#include <cmath>
 
 
 /* ==========================================
@@ -15,15 +16,17 @@ enum class AI_States {Idle, Patrol, Chase, Flee};
 
 class AI
 {
-		friend class XCube2Engine;
+	friend class XCube2Engine;
+
 private:
 	AI_States _currentState = AI_States::Idle;
 	Vector2f _currentPosition = {};
-	Vector2f _velocity = {};
+	Vector2f _currentVelocity = {};
 	float _movementSpeed = 10.0f;
 
 public:
-	AI(); 
+	AI(); // Default Constructor
+	AI(const Vector2f pPosition, const float pMovementSpeed = 10.0f, const AI_States& pState = AI_States::Idle);
 
 	void update();
 	void manageStates();
@@ -34,10 +37,13 @@ public:
 
 	const std::string getCurrentState() const;
 	const Vector2f getCurrentPosition() const;
-	const Vector2f getVelocity() const;
+	const Vector2f getCurrentVelocity() const;
 	const float getMovementSpeed() const; 
 
-	void setState(const AI_States& pState); 
+	void setCurrentState(const AI_States& pState); 
+	void setCurrentPosition(const Vector2f& pPosition);
+	void setVelocity(const Vector2f& pVelocity);
+	void setMovementSpeed(const float pMovementSpeed); 
 };
 
 
@@ -53,6 +59,10 @@ private:
 	std::vector<AI*> _aiEntities;
 
 public:
+	void createEntities(const unsigned int pNumberOfAI, const std::vector<Vector2f>& pStartPositions);
+	void updateEntities();
+	void getEntityInformation(); 
+	void destroyEntities();
 };
 
 
