@@ -1,8 +1,11 @@
 #include "MyEngineSystem.h"
+#include "../GameMath.h"
 
-/*
+#include <vector>
+
+/* ==========================================
 * // AI Methods 
-*/
+* ========================================== */
 
 void AI::update()
 {
@@ -31,6 +34,10 @@ void AI::manageStates()
 	}
 }
 
+void AI::determineState()
+{
+}
+
 void AI::patrol()
 {
 
@@ -52,12 +59,21 @@ void AI::flee(const Vector2f& pFleePosition)
 	if (_currentPosition.y > pFleePosition.y) { _currentPosition.y += 1; }
 }
 
+// Getter and Setter Methods
 
-const std::string AI::getCurrentState() const
-{
-	return std::string();
-}
+const std::string AI::getCurrentState() const { return std::string(); }
 
 const Vector2f AI::getCurrentPosition() const { return _currentPosition; }
 
+const Vector2f AI::getVelocity() const { return _velocity;}
+
+const float AI::getMovementSpeed() const { return _movementSpeed;}
+
 void AI::setState(const AI_States& pState) { _currentState = pState; }
+
+
+
+/* ==========================================
+* // 
+* ========================================== */
+
