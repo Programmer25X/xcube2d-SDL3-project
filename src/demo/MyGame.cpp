@@ -1,5 +1,7 @@
 #include "MyGame.h"
 
+std::vector<Vector2f> aiPositions = { Vector2f(0, 0), Vector2f(1, 1) };
+
 MyGame::MyGame() : AbstractGame(), score(0), lives(3), numKeys(5), gameWon(false), box(5, 5, 30, 30) {
 	TTF_Font * font = ResourceManager::loadFont("res/fonts/arial.ttf", 72);
 	gfx->useFont(font);
@@ -11,6 +13,9 @@ MyGame::MyGame() : AbstractGame(), score(0), lives(3), numKeys(5), gameWon(false
         k->pos = Point2(getRandom(0, 750), getRandom(0, 550));
         gameKeys.push_back(k);
     }
+
+	mySystem->createEntities(2, aiPositions);
+	mySystem->getEntityInformation(); 
 }
 
 MyGame::~MyGame() {

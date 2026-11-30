@@ -7,10 +7,12 @@
 
 AI::AI()
 {
+	_isAlive = true;
 }
 
 AI::AI(const Vector2f pPosition, const float pMovementSpeed, const AI_States& pState)
 {
+	_isAlive = true;
 	_currentPosition = pPosition;
 	_movementSpeed = std::abs(pMovementSpeed); // The absolute value prevents speed from being negative, as speed is a scalar quantity. 
 	_currentState = pState; 
@@ -47,6 +49,7 @@ void AI::manageStates()
 
 void AI::determineState()
 {
+	if (!_isAlive) return; 
 }
 
 void AI::patrol()
@@ -72,13 +75,32 @@ void AI::flee(const Vector2f& pFleePosition)
 
 // Getter and Setter Methods
 
-const std::string AI::getCurrentState() const { return std::string(); }
-
 const Vector2f AI::getCurrentPosition() const { return _currentPosition; }
 
 const Vector2f AI::getCurrentVelocity() const { return _currentVelocity;}
 
 const float AI::getMovementSpeed() const { return _movementSpeed;}
+
+const std::string AI::getCurrentState() const
+{
+	switch (_currentState)
+	{
+	case AI_States::Idle:
+		return "IDLE";
+	case AI_States::Patrol:
+		return "PATROL";;
+	case AI_States::Chase:
+		return "CHASE";
+	case AI_States::Flee:
+		return "FLEE";
+	default:
+		return "NO VALID STATE";
+	}
+
+	return "NO VALID STATE";
+}
+
+const bool AI::getIsAlive() const { return _isAlive; }
 
 void AI::setCurrentState(const AI_States& pState) { _currentState = pState; }
 
@@ -87,6 +109,8 @@ void AI::setCurrentPosition(const Vector2f& pPosition) { _currentPosition = pPos
 void AI::setVelocity(const Vector2f& pVelocity) { _currentVelocity = pVelocity; }
 
 void AI::setMovementSpeed(const float pMovementSpeed) { _movementSpeed = std::abs(pMovementSpeed); } // The absolute value prevents speed from being negative, as speed is a scalar quantity. 
+
+void AI::setIsAlive(const bool pIsAlive) { _isAlive = pIsAlive; }
 
 
 
@@ -99,7 +123,12 @@ void MyEngineSystem::createEntities(const unsigned int pNumberOfAI = 1, const st
 {
 	if (pNumberOfAI < 1)
 	{
-		printf("\nWARNING:: NUMBER OF AI TO BE CREATED IS LESS THAN OR EQUAL TO 0\n");
+		printf("\ERROR:: NUMBER OF AI TO BE CREATED IS LESS THAN OR EQUAL TO 0\n");
+		return;
+	}
+	else if (pNumberOfAI != std::size(pStartPositions))
+	{
+		printf("\ERROR:: NUMBER OF AI TO BE CREATED AND THE NUMBER OF POSITIONS PROVIDED ARE NOT EQUAL\n");
 		return;
 	}
 
@@ -132,14 +161,16 @@ void MyEngineSystem::updateEntities()
 
 void MyEngineSystem::getEntityInformation()
 {
-	for (AI* aiEntity : _aiEntities)
+	for (unsigned int i = 0; i < std::size(_aiEntities); i++)
 	{
-		if (aiEntity != nullptr)
+		if (_aiEntities.at(i) != nullptr)
 		{
-			//printf("/nEntity Number: " )
-			printf("\nAI POSITION: (X: %f, Y: %f", aiEntity->getCurrentPosition().x, aiEntity->getCurrentPosition().y);
-			printf("\nAI VELOCITY: (X: %f, Y: %f", aiEntity->getCurrentVelocity().x, aiEntity->getCurrentVelocity().y);
-			printf("\nAI MOVEMENT SPEED: %f\n", aiEntity->getMovementSpeed());
+			printf("\nAI ID: %d ", i+1);
+			printf("\nAI ALIVE: %s", _aiEntities.at(i)->getIsAlive() ? "TRUE" : "FALSE\n"); 
+			printf("\nAI POSITION: (X: %f, Y: %f", _aiEntities.at(i)->getCurrentPosition().x, _aiEntities.at(i)->getCurrentPosition().y);
+			printf("\nAI VELOCITY: (X: %f, Y: %f", _aiEntities.at(i)->getCurrentVelocity().x, _aiEntities.at(i)->getCurrentVelocity().y);
+			printf("\nAI MOVEMENT SPEED: %f", _aiEntities.at(i)->getMovementSpeed());
+			printf("\nAI STATE: %s\n\n", (_aiEntities.at(i)->getCurrentState()).c_str()); 
 		}
 		else
 		{
