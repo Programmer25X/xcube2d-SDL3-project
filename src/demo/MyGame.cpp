@@ -14,7 +14,7 @@ MyGame::MyGame() : AbstractGame(), score(0), lives(3), numKeys(5), gameWon(false
         gameKeys.push_back(k);
     }
 
-	mySystem->createEntities(2, aiPositions);
+	mySystem->createEntities(2, aiPositions, Vector2f(box.x, box.y));
 	mySystem->getEntityInformation(); 
 }
 
@@ -57,11 +57,12 @@ void MyGame::update() {
 	velocity.x = 0;
     velocity.y = 0;
 
-	//mySystem->updateEntities(gfx);
-
 	if (numKeys == 0) {
 		gameWon = true;
 	}
+
+	mySystem->updateEntities(gfx, Vector2f(box.x, box.y));
+
 }
 
 void MyGame::render() {

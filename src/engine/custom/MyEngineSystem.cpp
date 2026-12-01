@@ -10,12 +10,21 @@ AI::AI()
 	_isAlive = true;
 }
 
-AI::AI(const Vector2f pPosition, const float pMovementSpeed, const AI_States& pState)
+AI::AI(const Vector2f& pPosition, const float pMovementSpeed, const AI_States& pState)
 {
 	_isAlive = true;
 	_currentPosition = pPosition;
 	_movementSpeed = std::abs(pMovementSpeed); // The absolute value prevents speed from being negative, as speed is a scalar quantity. 
 	_currentState = pState; 
+}
+
+AI::AI(const Vector2f& pPosition, const Vector2f& pTarget, const float pMovementSpeed, const AI_States& pState)
+{
+	_isAlive = true;
+	_currentPosition = pPosition;
+	_targetPosition = pTarget; 
+	_movementSpeed = std::abs(pMovementSpeed); // The absolute value prevents speed from being negative, as speed is a scalar quantity. 
+	_currentState = pState;
 }
 
 void AI::update()
@@ -46,11 +55,33 @@ void AI::manageStates()
 void AI::determineState()
 {
 	if (!_isAlive) return; 
+
+	if (calculateDistanceFromTarget() <= _proximityRange && _health > 25.0f)
+	{	_currentState = AI_States::Chase;
+		return;
+	}
+
+	if (calculateDistanceFromTarget() <= _proximityRange && _health <= 25.0f)
+	{
+		_currentState = AI_States::Flee;
+		return;
+	}
+
+	_currentState = AI_States::Idle; return;
 }
 
 void AI::patrol()
 {
 
+}
+
+const float AI::calculateDistanceFromTarget() const
+{
+	// Using Pythagoras
+	float dx = _targetPosition.x - _currentPosition.x;
+	float dy = _targetPosition.y - _currentPosition.y;
+	float distance = SDL_sqrtf((dx * dx) + (dy * dy));
+	return distance; 
 }
 
 void AI::chase()
@@ -75,7 +106,11 @@ const Vector2f AI::getCurrentPosition() const { return _currentPosition; }
 
 const Vector2f AI::getCurrentVelocity() const { return _currentVelocity;}
 
+const Vector2f AI::getTargetPosition() const { return _targetPosition; }
+
 const float AI::getMovementSpeed() const { return _movementSpeed;}
+
+const float AI::getProximityRange() const { return _proximityRange; }
 
 const std::string AI::getCurrentState() const
 {
@@ -102,9 +137,13 @@ void AI::setCurrentState(const AI_States& pState) { _currentState = pState; }
 
 void AI::setCurrentPosition(const Vector2f& pPosition) { _currentPosition = pPosition;}
 
+void AI::setTarget(const Vector2f& pTargetPosition) { _targetPosition = pTargetPosition; }
+
 void AI::setVelocity(const Vector2f& pVelocity) { _currentVelocity = pVelocity; }
 
-void AI::setMovementSpeed(const float pMovementSpeed) { _movementSpeed = std::abs(pMovementSpeed); } // The absolute value prevents speed from being negative, as speed is a scalar quantity. 
+void AI::setMovementSpeed(const float pMovementSpeed) { _movementSpeed = std::abs(pMovementSpeed); } // The absolute value prevents speed from being negative, as it is a scalar quantity. 
+
+void AI::setProximityRange(const float pProximityRange) { _proximityRange = std::abs(pProximityRange); } // The absolute value prevents proximity range from being negative, as it is a scalar quantity.
 
 void AI::setIsAlive(const bool pIsAlive) { _isAlive = pIsAlive; }
 
@@ -119,7 +158,7 @@ void AI::setIsAlive(const bool pIsAlive) { _isAlive = pIsAlive; }
 /// </summary>
 /// <param name="pNumberOfAI"</param> 
 /// <param name="pStartPositions"></param>
-void MyEngineSystem::createEntities(const unsigned int pNumberOfAI = 1, const std::vector<Vector2f>& pStartPositions = {})
+void MyEngineSystem::createEntities(const unsigned int pNumberOfAI = 1, const std::vector<Vector2f>& pStartPositions = {}, const Vector2f& pTarget = {})
 {
 	if (pNumberOfAI < 1)
 	{
@@ -134,7 +173,7 @@ void MyEngineSystem::createEntities(const unsigned int pNumberOfAI = 1, const st
 
 	for (unsigned int i = 0; i < pNumberOfAI; i++)
 	{
-		AI* aiEntity = new (std::nothrow) AI(pStartPositions[i]);
+		AI* aiEntity = new (std::nothrow) AI(pStartPositions[i], pTarget);
 
 		if (aiEntity != nullptr)
 		{
@@ -152,17 +191,16 @@ void MyEngineSystem::createEntities(const unsigned int pNumberOfAI = 1, const st
 /// Updates AI inside the game loop
 /// </summary>
 /// <param name="pGFX"></param>
-void MyEngineSystem::updateEntities(std::shared_ptr<GraphicsEngine> pGFX)
+void MyEngineSystem::updateEntities(std::shared_ptr<GraphicsEngine> pGFX, Vector2f& pTargetPosition)
 {
 	for (AI* aiEntity : _aiEntities)
 	{
 		if (aiEntity != nullptr)
 		{
+			aiEntity->setTarget(pTargetPosition);
 			aiEntity->update();
 		}
 	}
-
-	renderAI(pGFX);
 }
 
 /// <summary>
@@ -177,6 +215,7 @@ void MyEngineSystem::getEntityInformation()
 			printf("\nAI ID: %d ", i+1);
 			printf("\nAI ALIVE: %s", _aiEntities.at(i)->getIsAlive() ? "TRUE" : "FALSE\n"); 
 			printf("\nAI POSITION: (X: %f, Y: %f", _aiEntities.at(i)->getCurrentPosition().x, _aiEntities.at(i)->getCurrentPosition().y);
+			printf("\nAI TARGET POSITION: (X: %f, Y: %f)", _aiEntities.at(i)->getTargetPosition().x, _aiEntities.at(i)->getTargetPosition().y); 
 			printf("\nAI VELOCITY: (X: %f, Y: %f", _aiEntities.at(i)->getCurrentVelocity().x, _aiEntities.at(i)->getCurrentVelocity().y);
 			printf("\nAI MOVEMENT SPEED: %f", _aiEntities.at(i)->getMovementSpeed());
 			printf("\nAI STATE: %s\n\n", (_aiEntities.at(i)->getCurrentState()).c_str()); 
