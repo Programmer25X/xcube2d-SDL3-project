@@ -2,6 +2,7 @@
 #define __MY_ENGINE_H__
 
 #include "../GameMath.h"
+#include "../GraphicsEngine.h"
 #include "../EngineCommon.h"
 
 #include <vector>
@@ -19,9 +20,11 @@ class AI
 	friend class XCube2Engine;
 
 private:
+
 	AI_States _currentState = AI_States::Idle;
 	Vector2f _currentPosition = {};
 	Vector2f _currentVelocity = {};
+	Vector2f _targetPosition = {};
 	float _movementSpeed = 10.0f;
 	bool _isAlive = false; 
 
@@ -32,18 +35,20 @@ public:
 	void update();
 	void manageStates();
 	void determineState();
-	void chase(const Vector2f& pTargetPosition);
-	void flee(const Vector2f& pFleePosition);
+	void chase();
+	void flee();
 	void patrol();
 
 	const Vector2f getCurrentPosition() const;
 	const Vector2f getCurrentVelocity() const;
+	const Vector2f getTargetPosition() const;
 	const float getMovementSpeed() const; 
 	const std::string getCurrentState() const;
 	const bool getIsAlive() const; 
 
 	void setCurrentState(const AI_States& pState); 
 	void setCurrentPosition(const Vector2f& pPosition);
+	void setTarget(const Vector2f& pTargetPosition);
 	void setVelocity(const Vector2f& pVelocity);
 	void setMovementSpeed(const float pMovementSpeed); 
 	void setIsAlive(const bool pIsAlive); 
@@ -63,9 +68,10 @@ private:
 
 public:
 	void createEntities(const unsigned int pNumberOfAI, const std::vector<Vector2f>& pStartPositions);
-	void updateEntities();
+	void updateEntities(std::shared_ptr<GraphicsEngine> pGFX);
 	void getEntityInformation(); 
 	void destroyEntities();
+	void renderAI(std::shared_ptr<GraphicsEngine> pGFX);
 };
 
 

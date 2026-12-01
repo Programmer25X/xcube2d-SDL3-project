@@ -29,18 +29,14 @@ void AI::manageStates()
 	switch (_currentState)
 	{
 	case AI_States::Idle:
-		std::cout << "AI Idle\n";
 		break;
 	case AI_States::Patrol:
-		std::cout << "AI Patrolling\n";
 		break;
 	case AI_States::Chase:
-		std::cout << "AI Chasing\n";
-		//chase()
+		chase();
 		break;
 	case AI_States::Flee:
-		std::cout << "AI Fleeing\n";
-		//flee();
+		flee();
 		break;
 	default:
 		break;
@@ -57,20 +53,20 @@ void AI::patrol()
 
 }
 
-void AI::chase(const Vector2f& pTargetPosition)
+void AI::chase()
 {
-	if (_currentPosition.x < pTargetPosition.x) { _currentPosition.x += 1; }
-	if (_currentPosition.x > pTargetPosition.x) { _currentPosition.x -= 1; }
-	if (_currentPosition.y < pTargetPosition.y) { _currentPosition.y += 1; }
-	if (_currentPosition.y > pTargetPosition.y) { _currentPosition.y -= 1; }
+	if (_currentPosition.x < _targetPosition.x) { _currentPosition.x += _movementSpeed; }
+	if (_currentPosition.x > _targetPosition.x) { _currentPosition.x -= _movementSpeed; }
+	if (_currentPosition.y < _targetPosition.y) { _currentPosition.y += _movementSpeed; }
+	if (_currentPosition.y > _targetPosition.y) { _currentPosition.y -= _movementSpeed; }
 }
 
-void AI::flee(const Vector2f& pFleePosition)
+void AI::flee()
 {
-	if (_currentPosition.x < pFleePosition.x) { _currentPosition.x -= 1; }
-	if (_currentPosition.x > pFleePosition.x) { _currentPosition.x += 1; }
-	if (_currentPosition.y < pFleePosition.y) { _currentPosition.y -= 1; }
-	if (_currentPosition.y > pFleePosition.y) { _currentPosition.y += 1; }
+	if (_currentPosition.x < _targetPosition.x) { _currentPosition.x -= _movementSpeed; }
+	if (_currentPosition.x > _targetPosition.x) { _currentPosition.x += _movementSpeed; }
+	if (_currentPosition.y < _targetPosition.y) { _currentPosition.y -= _movementSpeed; }
+	if (_currentPosition.y > _targetPosition.y) { _currentPosition.y += _movementSpeed; }
 }
 
 // Getter and Setter Methods
@@ -118,7 +114,11 @@ void AI::setIsAlive(const bool pIsAlive) { _isAlive = pIsAlive; }
 * // My Engine System
 * ========================================== */
 
-
+/// <summary>
+/// Creates the specified number of AI entities
+/// </summary>
+/// <param name="pNumberOfAI"</param> 
+/// <param name="pStartPositions"></param>
 void MyEngineSystem::createEntities(const unsigned int pNumberOfAI = 1, const std::vector<Vector2f>& pStartPositions = {})
 {
 	if (pNumberOfAI < 1)
@@ -148,7 +148,11 @@ void MyEngineSystem::createEntities(const unsigned int pNumberOfAI = 1, const st
 	}
 }
 
-void MyEngineSystem::updateEntities()
+/// <summary>
+/// Updates AI inside the game loop
+/// </summary>
+/// <param name="pGFX"></param>
+void MyEngineSystem::updateEntities(std::shared_ptr<GraphicsEngine> pGFX)
 {
 	for (AI* aiEntity : _aiEntities)
 	{
@@ -157,8 +161,13 @@ void MyEngineSystem::updateEntities()
 			aiEntity->update();
 		}
 	}
+
+	renderAI(pGFX);
 }
 
+/// <summary>
+/// Prints the information of each AI
+/// </summary>
 void MyEngineSystem::getEntityInformation()
 {
 	for (unsigned int i = 0; i < std::size(_aiEntities); i++)
@@ -197,3 +206,31 @@ void MyEngineSystem::destroyEntities()
 		}
 	}
 }
+
+/// <summary>
+/// Renders the AI -- This will be changed later for textures
+/// </summary>
+/// <param name="pGFX"></param>
+void MyEngineSystem::renderAI(std::shared_ptr<GraphicsEngine> pGFX)
+{
+	if (pGFX != nullptr)
+	{
+		for (AI* aiEntity : _aiEntities)
+		{
+			if (aiEntity != nullptr)
+			{
+				if (aiEntity->getIsAlive())
+				{
+					SDL_Rect* rect = new SDL_Rect({ (int)aiEntity->getCurrentPosition().x, (int)aiEntity->getCurrentPosition().y, (int)32.0f, (int)32.0f });
+					SDL_Color white = SDL_COLOR_AQUA;
+					pGFX->drawRect(rect, white);
+				}
+			}
+		}
+	}
+	else
+	{
+		printf("\WARNING:: GRAPHICS ENGINE NULL\n");
+	}
+}
+

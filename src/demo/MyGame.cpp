@@ -1,6 +1,6 @@
 #include "MyGame.h"
 
-std::vector<Vector2f> aiPositions = { Vector2f(0, 0), Vector2f(1, 1) };
+std::vector<Vector2f> aiPositions = { Vector2f(200, 50), Vector2f(100, 50) };
 
 MyGame::MyGame() : AbstractGame(), score(0), lives(3), numKeys(5), gameWon(false), box(5, 5, 30, 30) {
 	TTF_Font * font = ResourceManager::loadFont("res/fonts/arial.ttf", 72);
@@ -57,6 +57,8 @@ void MyGame::update() {
 	velocity.x = 0;
     velocity.y = 0;
 
+	//mySystem->updateEntities(gfx);
+
 	if (numKeys == 0) {
 		gameWon = true;
 	}
@@ -70,6 +72,9 @@ void MyGame::render() {
 	for (auto key : gameKeys)
         if (key->isAlive)
 		    gfx->drawCircle(key->pos, 5);
+
+	mySystem->renderAI(gfx);
+
 }
 
 void MyGame::renderUI() {
