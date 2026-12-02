@@ -6,7 +6,7 @@
 #include "../EngineCommon.h"
 
 #include <vector>
-#include <cmath>
+#include <queue>
 
 
 /* ==========================================
@@ -28,6 +28,7 @@ private:
 	Vector2f _currentPosition = {};
 	Vector2f _currentVelocity = {};
 	Vector2f _targetPosition = {};
+	std::queue<Vector2f> _waypoints = {}; 
 	float _movementSpeed = 10.0f;
 	float _proximityRange = 200.0f; 
 
@@ -38,9 +39,8 @@ private:
 
 public:
 	AI(); // Default Constructor
-	AI(const Vector2f& pPosition, const float pMovementSpeed = 2.0f, const AI_States& pState = AI_States::Idle);
 	AI(const Vector2f& pPosition, const Vector2f& pTarget, const float pMovementSpeed = 2.0f, const AI_States& pState = AI_States::Idle);
-	AI(const Vector2f& pPosition, const std::vector<Vector2f>& pTragetsToDetect, const std::vector<Vector2f> pPatrolWaypoints, const float pMovementSpeed = 2.0f, const AI_States& pState = AI_States::Idle);
+	AI(const Vector2f& pPosition, const Vector2f& pTarget, const std::vector<Vector2f> pPatrolWaypoints, const float pMovementSpeed = 2.0f, const AI_States& pState = AI_States::Idle);
 
 
 	void update();
@@ -86,8 +86,8 @@ private:
 	std::vector<AI*> _aiEntities = {};
 
 public:
-	void createEntities(const unsigned int pNumberOfAI, const std::vector<Vector2f>& pStartPositions);
 	void createEntities(const unsigned int pNumberOfAI, const std::vector<Vector2f>& pStartPositions, const Vector2f& pTarget);
+	void createEntities(const unsigned int pNumberOfAI, const std::vector<Vector2f>& pStartPositions, const Vector2f& pTarget, const std::vector<Vector2f> pWaypoints);
 	void updateEntities(std::shared_ptr<GraphicsEngine> pGFX, Vector2f& pTargetPosition);
 	void getEntityInformation();
 	void destroyEntities();

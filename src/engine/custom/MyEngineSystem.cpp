@@ -7,16 +7,6 @@
 
 AI::AI()
 {
-	_isAlive = true;
-}
-
-AI::AI(const Vector2f& pPosition, const float pMovementSpeed, const AI_States& pState)
-{
-	_isAlive = true;
-	_currentHealth = _maxHealth;
-	_currentPosition = pPosition;
-	_movementSpeed = std::abs(pMovementSpeed); // The absolute value prevents speed from being negative, as speed is a scalar quantity. 
-	_currentState = pState; 
 }
 
 AI::AI(const Vector2f& pPosition, const Vector2f& pTarget, const float pMovementSpeed, const AI_States& pState)
@@ -25,6 +15,17 @@ AI::AI(const Vector2f& pPosition, const Vector2f& pTarget, const float pMovement
 	_currentHealth = _maxHealth;
 	_currentPosition = pPosition;
 	_targetPosition = pTarget; 
+	_movementSpeed = std::abs(pMovementSpeed); // The absolute value prevents speed from being negative, as speed is a scalar quantity. 
+	_currentState = pState;
+}
+
+AI::AI(const Vector2f& pPosition, const Vector2f& pTarget, const std::vector<Vector2f> pPatrolWaypoints, const float pMovementSpeed, const AI_States& pState)
+{
+	_isAlive = true;
+	_currentHealth = _maxHealth;
+	_currentPosition = pPosition;
+	_targetPosition = pTarget;
+	for (Vector2f waypoint : pPatrolWaypoints) { _waypoints.push(waypoint); }
 	_movementSpeed = std::abs(pMovementSpeed); // The absolute value prevents speed from being negative, as speed is a scalar quantity. 
 	_currentState = pState;
 }
@@ -39,18 +40,11 @@ void AI::manageStates()
 {
 	switch (_currentState)
 	{
-	case AI_States::Idle:
-		break;
-	case AI_States::Patrol:
-		break;
-	case AI_States::Chase:
-		chase();
-		break;
-	case AI_States::Flee:
-		flee();
-		break;
-	default:
-		break;
+		case AI_States::Idle: break;
+		case AI_States::Patrol: patrol(); break;
+		case AI_States::Chase: chase(); break;
+		case AI_States::Flee: flee(); break;
+		default: break;
 	}
 }
 
@@ -69,12 +63,36 @@ void AI::determineState()
 		return;
 	}
 
+	if (_currentState == AI_States::Idle)
+	{
+		_currentState = AI_States::Patrol;
+		return;
+	}
+
 	_currentState = AI_States::Idle; return;
 }
 
 void AI::patrol()
 {
+	if (!_waypoints.empty())
+	{
+		Vector2f tempWaypoint = _waypoints.front();
 
+		if (_currentPosition.x < _waypoints.front().x) { _currentPosition.x += _movementSpeed; }
+		if (_currentPosition.x > _waypoints.front().x) { _currentPosition.x -= _movementSpeed; }
+		if (_currentPosition.y < _waypoints.front().y) { _currentPosition.y += _movementSpeed; }
+		if (_currentPosition.y > _waypoints.front().y) { _currentPosition.y -= _movementSpeed; }
+		
+		if (_currentPosition.x == _waypoints.front().x && _currentPosition.y == _waypoints.front().y)
+		{
+			_waypoints.pop();
+			_waypoints.push(tempWaypoint);
+		}
+	}
+	else
+	{
+		printf("WARNING:: WAYPOINTS QUEUE IS EMPTY"); 
+	}
 }
 
 const float AI::calculateDistanceFromTarget() const
@@ -192,6 +210,35 @@ void MyEngineSystem::createEntities(const unsigned int pNumberOfAI = 1, const st
 	}
 }
 
+void MyEngineSystem::createEntities(const unsigned int pNumberOfAI, const std::vector<Vector2f>& pStartPositions, const Vector2f& pTarget, const std::vector<Vector2f> pWaypoints)
+{
+	if (pNumberOfAI < 1)
+	{
+		printf("\ERROR:: NUMBER OF AI TO BE CREATED IS LESS THAN OR EQUAL TO 0\n");
+		return;
+	}
+	else if (pNumberOfAI != std::size(pStartPositions))
+	{
+		printf("\ERROR:: NUMBER OF AI TO BE CREATED AND THE NUMBER OF POSITIONS PROVIDED ARE NOT EQUAL\n");
+		return;
+	}
+
+	for (unsigned int i = 0; i < pNumberOfAI; i++)
+	{
+		AI* aiEntity = new (std::nothrow) AI(pStartPositions[i], pTarget, pWaypoints);
+
+		if (aiEntity != nullptr)
+		{
+			_aiEntities.push_back(aiEntity);
+			printf("\nSUCCESS:: AI ENTITY CREATED\n");
+		}
+		else
+		{
+			printf("\nERROR:: AI ENTITY CREATED UNSUCCESSFULLY\n");
+		}
+	}
+}
+
 /// <summary>
 /// Updates AI inside the game loop
 /// </summary>
@@ -243,12 +290,10 @@ void MyEngineSystem::destroyEntities()
 			delete aiEntity;
 			aiEntity = nullptr; 
 			printf("\nSUCCESS:: AI ENTITY DELETED\n");
-
 		}
 		else
 		{
 			printf("\WARNING:: AI ENTITY NULL\n");
-
 		}
 	}
 }
