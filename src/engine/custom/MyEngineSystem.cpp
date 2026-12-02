@@ -176,12 +176,23 @@ const std::string AI::getCurrentState() const
 * // My Engine System
 * ========================================== */
 
+MyEngineSystem::MyEngineSystem()
+{
+}
+
+MyEngineSystem::~MyEngineSystem()
+{
+	printf("DEBUG: MyEngineSystem::~MyEngineSystem() started\n");
+	destroyGameAI(); 
+	printf("DEBUG: MyEngineSystem::~MyEngineSystem() finished\n");
+}
+
 /// <summary>
 /// Creates the specified number of AI entities
 /// </summary>
 /// <param name="pNumberOfAI"</param> 
 /// <param name="pStartPositions"></param>
-void MyEngineSystem::createEntities(const unsigned int pNumberOfAI = 1, const std::vector<Vector2f>& pStartPositions = {}, const Vector2f& pTarget = {})
+void MyEngineSystem::createGameAI(const unsigned int pNumberOfAI = 1, const std::vector<Vector2f>& pStartPositions = {}, const Vector2f& pTarget = {})
 {
 	if (pNumberOfAI < 1)
 	{
@@ -210,7 +221,7 @@ void MyEngineSystem::createEntities(const unsigned int pNumberOfAI = 1, const st
 	}
 }
 
-void MyEngineSystem::createEntities(const unsigned int pNumberOfAI, const std::vector<Vector2f>& pStartPositions, const Vector2f& pTarget, const std::vector<Vector2f> pWaypoints)
+void MyEngineSystem::createGameAI(const unsigned int pNumberOfAI, const std::vector<Vector2f>& pStartPositions, const Vector2f& pTarget, const std::vector<Vector2f> pWaypoints)
 {
 	if (pNumberOfAI < 1)
 	{
@@ -243,7 +254,7 @@ void MyEngineSystem::createEntities(const unsigned int pNumberOfAI, const std::v
 /// Updates AI inside the game loop
 /// </summary>
 /// <param name="pGFX"></param>
-void MyEngineSystem::updateEntities(std::shared_ptr<GraphicsEngine> pGFX, Vector2f& pTargetPosition)
+void MyEngineSystem::updateGameAI(std::shared_ptr<GraphicsEngine> pGFX, Vector2f& pTargetPosition)
 {
 	for (AI* aiEntity : _aiEntities)
 	{
@@ -258,7 +269,7 @@ void MyEngineSystem::updateEntities(std::shared_ptr<GraphicsEngine> pGFX, Vector
 /// <summary>
 /// Prints the information of each AI
 /// </summary>
-void MyEngineSystem::getEntityInformation()
+void MyEngineSystem::getGameAIInformation()
 {
 	for (unsigned int i = 0; i < std::size(_aiEntities); i++)
 	{
@@ -281,7 +292,7 @@ void MyEngineSystem::getEntityInformation()
 	}
 }
 
-void MyEngineSystem::destroyEntities()
+void MyEngineSystem::destroyGameAI()
 {
 	for (AI* aiEntity : _aiEntities)
 	{
@@ -289,11 +300,11 @@ void MyEngineSystem::destroyEntities()
 		{
 			delete aiEntity;
 			aiEntity = nullptr; 
-			printf("\nSUCCESS:: AI ENTITY DELETED\n");
+			//printf("SUCCESS:: AI ENTITY DELETED\n");
 		}
 		else
 		{
-			printf("\WARNING:: AI ENTITY NULL\n");
+			printf("\ERROR:: AI ENTITY NULL\n");
 		}
 	}
 }
@@ -302,7 +313,7 @@ void MyEngineSystem::destroyEntities()
 /// Renders the AI -- This will be changed later for textures
 /// </summary>
 /// <param name="pGFX"></param>
-void MyEngineSystem::renderAI(std::shared_ptr<GraphicsEngine> pGFX)
+void MyEngineSystem::renderGameAI(std::shared_ptr<GraphicsEngine> pGFX)
 {
 	if (pGFX != nullptr)
 	{

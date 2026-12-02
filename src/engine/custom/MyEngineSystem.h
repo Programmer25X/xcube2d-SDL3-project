@@ -37,10 +37,11 @@ private:
 	float _maxHealth = 100.0f; 
 	bool _isAlive = false; 
 
+
 public:
 	AI(); // Default Constructor
-	AI(const Vector2f& pPosition, const Vector2f& pTarget, const float pMovementSpeed = 2.0f, const AI_States& pState = AI_States::Idle);
-	AI(const Vector2f& pPosition, const Vector2f& pTarget, const std::vector<Vector2f> pPatrolWaypoints, const float pMovementSpeed = 2.0f, const AI_States& pState = AI_States::Idle);
+	AI(const Vector2f& pPosition, const Vector2f& pTarget, const float pMovementSpeed = 2.0f, const AI_States& pState = AI_States::Idle); // Creating AI entities without waypoints 
+	AI(const Vector2f& pPosition, const Vector2f& pTarget, const std::vector<Vector2f> pPatrolWaypoints, const float pMovementSpeed = 2.0f, const AI_States& pState = AI_States::Idle); // Creating AI entities with waypoints 
 
 
 	void update();
@@ -86,12 +87,17 @@ private:
 	std::vector<AI*> _aiEntities = {};
 
 public:
-	void createEntities(const unsigned int pNumberOfAI, const std::vector<Vector2f>& pStartPositions, const Vector2f& pTarget);
-	void createEntities(const unsigned int pNumberOfAI, const std::vector<Vector2f>& pStartPositions, const Vector2f& pTarget, const std::vector<Vector2f> pWaypoints);
-	void updateEntities(std::shared_ptr<GraphicsEngine> pGFX, Vector2f& pTargetPosition);
-	void getEntityInformation();
-	void destroyEntities();
-	void renderAI(std::shared_ptr<GraphicsEngine> pGFX);
+
+	MyEngineSystem(); 
+	~MyEngineSystem(); 
+
+	void createGameAI(const unsigned int pNumberOfAI, const std::vector<Vector2f>& pStartPositions, const Vector2f& pTarget); // Creating AI entities without waypoints 
+	void createGameAI(const unsigned int pNumberOfAI, const std::vector<Vector2f>& pStartPositions, const Vector2f& pTarget, const std::vector<Vector2f> pWaypoints); // Creating AI entities with waypoints
+
+	void updateGameAI(std::shared_ptr<GraphicsEngine> pGFX, Vector2f& pTargetPosition);
+	void getGameAIInformation();
+	void destroyGameAI();
+	void renderGameAI(std::shared_ptr<GraphicsEngine> pGFX);
 };
 
 

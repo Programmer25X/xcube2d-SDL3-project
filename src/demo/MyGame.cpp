@@ -2,23 +2,27 @@
 
 
 MyGame::MyGame() : AbstractGame(), score(0), lives(3), numKeys(5), gameWon(false), box(5, 5, 30, 30) {
-	TTF_Font * font = ResourceManager::loadFont("res/fonts/arial.ttf", 72);
+	TTF_Font* font = ResourceManager::loadFont("res/fonts/arial.ttf", 72);
 	gfx->useFont(font);
 	gfx->setVerticalSync(true);
 
-    for (int i = 0; i < numKeys; i++) {
-        std::shared_ptr<GameKey> k = std::make_shared<GameKey>();
-        k->isAlive = true;
-        k->pos = Point2(getRandom(0, 750), getRandom(0, 550));
-        gameKeys.push_back(k);
-    }
+	for (int i = 0; i < numKeys; i++) {
+		std::shared_ptr<GameKey> k = std::make_shared<GameKey>();
+		k->isAlive = true;
+		k->pos = Point2(getRandom(0, 750), getRandom(0, 550));
+		gameKeys.push_back(k);
+	}
 
-	std::vector<Vector2f> aiPositions = { Vector2f(200, 50), Vector2f(100, 50) };
-	std::vector<Vector2f> aiWaypoints = { Vector2f(500, 50), Vector2f(500, 300), Vector2f(400, 300), Vector2f(400, 50) };
+	std::vector<Vector2f> aiPosition1 = { Vector2f(200, 50) };
+	std::vector<Vector2f> aiPosition2 = { Vector2f(100, 50) };
+	std::vector<Vector2f> aiWaypoints1 = { Vector2f(500, 50), Vector2f(500, 300), Vector2f(400, 300), Vector2f(400, 50) };
+	std::vector<Vector2f> aiWaypoints2 = { Vector2f(600, 100), Vector2f(600, 500), Vector2f(300, 500), Vector2f(300, 100)};
 
 
-	mySystem->createEntities(2, aiPositions, Vector2f(box.x, box.y), aiWaypoints);
-	mySystem->getEntityInformation(); 
+	mySystem->createGameAI(1, aiPosition1, Vector2f(box.x, box.y), aiWaypoints1);
+	mySystem->createGameAI(1, aiPosition2, Vector2f(box.x, box.y), aiWaypoints2);
+
+	mySystem->getGameAIInformation(); 
 }
 
 MyGame::~MyGame() {
@@ -64,7 +68,7 @@ void MyGame::update() {
 		gameWon = true;
 	}
 
-	mySystem->updateEntities(gfx, Vector2f(box.x, box.y));
+	mySystem->updateGameAI(gfx, Vector2f(box.x, box.y));
 
 }
 
@@ -77,7 +81,7 @@ void MyGame::render() {
         if (key->isAlive)
 		    gfx->drawCircle(key->pos, 5);
 
-	mySystem->renderAI(gfx);
+	mySystem->renderGameAI(gfx);
 
 }
 
