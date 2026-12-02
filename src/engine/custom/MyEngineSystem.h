@@ -21,19 +21,27 @@ class AI
 
 private:
 
+	// State
 	AI_States _currentState = AI_States::Idle;
+
+	// Position and Movement Data
 	Vector2f _currentPosition = {};
 	Vector2f _currentVelocity = {};
 	Vector2f _targetPosition = {};
 	float _movementSpeed = 10.0f;
 	float _proximityRange = 200.0f; 
-	float _health = 25.0f;
+
+	// Health Data
+	float _currentHealth = 0.0f;
+	float _maxHealth = 100.0f; 
 	bool _isAlive = false; 
 
 public:
 	AI(); // Default Constructor
 	AI(const Vector2f& pPosition, const float pMovementSpeed = 2.0f, const AI_States& pState = AI_States::Idle);
 	AI(const Vector2f& pPosition, const Vector2f& pTarget, const float pMovementSpeed = 2.0f, const AI_States& pState = AI_States::Idle);
+	AI(const Vector2f& pPosition, const std::vector<Vector2f>& pTragetsToDetect, const std::vector<Vector2f> pPatrolWaypoints, const float pMovementSpeed = 2.0f, const AI_States& pState = AI_States::Idle);
+
 
 	void update();
 	void manageStates();
@@ -48,16 +56,20 @@ public:
 	const Vector2f getCurrentVelocity() const;
 	const Vector2f getTargetPosition() const;
 	const float getMovementSpeed() const; 
-	const float getProximityRange() const; 
-	const std::string getCurrentState() const;
+	const float getProximityRange() const;
+	const float getCurrentHealth() const;
+	const float getMaxHealth() const;
 	const bool getIsAlive() const; 
+	const std::string getCurrentState() const;
 
 	void setCurrentState(const AI_States& pState); 
 	void setCurrentPosition(const Vector2f& pPosition);
 	void setTarget(const Vector2f& pTargetPosition);
 	void setVelocity(const Vector2f& pVelocity);
 	void setMovementSpeed(const float pMovementSpeed); 
-	void setProximityRange(const float pProximityRange); 
+	void setProximityRange(const float pProximityRange);
+	void setCurrentHealth(const float pCurrentHealth);
+	void setMaxHealth(const float pMaxHealth);
 	void setIsAlive(const bool pIsAlive); 
 };
 

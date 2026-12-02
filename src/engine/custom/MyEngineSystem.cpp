@@ -13,6 +13,7 @@ AI::AI()
 AI::AI(const Vector2f& pPosition, const float pMovementSpeed, const AI_States& pState)
 {
 	_isAlive = true;
+	_currentHealth = _maxHealth;
 	_currentPosition = pPosition;
 	_movementSpeed = std::abs(pMovementSpeed); // The absolute value prevents speed from being negative, as speed is a scalar quantity. 
 	_currentState = pState; 
@@ -21,6 +22,7 @@ AI::AI(const Vector2f& pPosition, const float pMovementSpeed, const AI_States& p
 AI::AI(const Vector2f& pPosition, const Vector2f& pTarget, const float pMovementSpeed, const AI_States& pState)
 {
 	_isAlive = true;
+	_currentHealth = _maxHealth;
 	_currentPosition = pPosition;
 	_targetPosition = pTarget; 
 	_movementSpeed = std::abs(pMovementSpeed); // The absolute value prevents speed from being negative, as speed is a scalar quantity. 
@@ -56,12 +58,12 @@ void AI::determineState()
 {
 	if (!_isAlive) return; 
 
-	if (calculateDistanceFromTarget() <= _proximityRange && _health > 25.0f)
+	if (calculateDistanceFromTarget() <= _proximityRange && _currentHealth > _maxHealth * 0.25f)
 	{	_currentState = AI_States::Chase;
 		return;
 	}
 
-	if (calculateDistanceFromTarget() <= _proximityRange && _health <= 25.0f)
+	if (calculateDistanceFromTarget() <= _proximityRange && _currentHealth <= _maxHealth * 0.25f)
 	{
 		_currentState = AI_States::Flee;
 		return;
@@ -112,24 +114,9 @@ const float AI::getMovementSpeed() const { return _movementSpeed;}
 
 const float AI::getProximityRange() const { return _proximityRange; }
 
-const std::string AI::getCurrentState() const
-{
-	switch (_currentState)
-	{
-	case AI_States::Idle:
-		return "IDLE";
-	case AI_States::Patrol:
-		return "PATROL";;
-	case AI_States::Chase:
-		return "CHASE";
-	case AI_States::Flee:
-		return "FLEE";
-	default:
-		return "NO VALID STATE";
-	}
+const float AI::getCurrentHealth() const { return _currentHealth; }
 
-	return "NO VALID STATE";
-}
+const float AI::getMaxHealth() const { return _maxHealth; }
 
 const bool AI::getIsAlive() const { return _isAlive; }
 
@@ -145,7 +132,25 @@ void AI::setMovementSpeed(const float pMovementSpeed) { _movementSpeed = std::ab
 
 void AI::setProximityRange(const float pProximityRange) { _proximityRange = std::abs(pProximityRange); } // The absolute value prevents proximity range from being negative, as it is a scalar quantity.
 
+void AI::setCurrentHealth(const float pCurrentHealth) { _currentHealth = pCurrentHealth; }
+
+void AI::setMaxHealth(const float pMaxHealth) { _maxHealth = pMaxHealth; }
+
 void AI::setIsAlive(const bool pIsAlive) { _isAlive = pIsAlive; }
+
+const std::string AI::getCurrentState() const
+{
+	switch (_currentState)
+	{
+	case AI_States::Idle: return "IDLE";
+	case AI_States::Patrol: return "PATROL";;
+	case AI_States::Chase: return "CHASE";
+	case AI_States::Flee: return "FLEE";
+	default: return "NO VALID STATE";
+	}
+
+	return "NO VALID STATE";
+}
 
 
 
@@ -214,6 +219,8 @@ void MyEngineSystem::getEntityInformation()
 		{
 			printf("\nAI ID: %d ", i+1);
 			printf("\nAI ALIVE: %s", _aiEntities.at(i)->getIsAlive() ? "TRUE" : "FALSE\n"); 
+			printf("\nAI HEALTH: %f", _aiEntities.at(i)->getCurrentHealth());
+			printf("\nAI MAX HEALTH: %f", _aiEntities.at(i)->getMaxHealth()); 
 			printf("\nAI POSITION: (X: %f, Y: %f", _aiEntities.at(i)->getCurrentPosition().x, _aiEntities.at(i)->getCurrentPosition().y);
 			printf("\nAI TARGET POSITION: (X: %f, Y: %f)", _aiEntities.at(i)->getTargetPosition().x, _aiEntities.at(i)->getTargetPosition().y); 
 			printf("\nAI VELOCITY: (X: %f, Y: %f", _aiEntities.at(i)->getCurrentVelocity().x, _aiEntities.at(i)->getCurrentVelocity().y);
