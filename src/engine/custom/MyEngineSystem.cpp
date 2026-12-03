@@ -19,17 +19,6 @@ AI::AI(const Vector2f& pPosition, const Vector2f& pTarget, const float pMovement
 	_currentState = pState;
 }
 
-AI::AI(const Vector2f& pPosition, const Vector2f& pTarget, const std::vector<Vector2f> pPatrolWaypoints, const float pMovementSpeed, const AI_States& pState)
-{
-	_isAlive = true;
-	_currentHealth = _maxHealth;
-	_currentPosition = pPosition;
-	_targetPosition = pTarget;
-	for (Vector2f waypoint : pPatrolWaypoints) { _waypoints.push(waypoint); }
-	_movementSpeed = std::abs(pMovementSpeed); // The absolute value prevents speed from being negative, as speed is a scalar quantity. 
-	_currentState = pState;
-}
-
 AI::AI(const Vector2f& pPosition, const Vector2f& pTarget, const std::vector<Vector2f> pPatrolWaypoints, const unsigned int pTextureID, const float pMovementSpeed, const AI_States& pState)
 {
 	_isAlive = true;
@@ -103,7 +92,7 @@ void AI::patrol()
 	}
 	else
 	{
-		printf("WARNING:: WAYPOINTS QUEUE IS EMPTY"); 
+		printf("WARNING:: WAYPOINTS QUEUE IS EMPTY\n"); 
 	}
 }
 
@@ -202,7 +191,7 @@ MyEngineSystem::~MyEngineSystem()
 	printf("DEBUG: MyEngineSystem::~MyEngineSystem() finished\n");
 }
 
-void MyEngineSystem::addTextures(std::map<unsigned int, std::string>& pTextures, std::shared_ptr<GraphicsEngine> pGFX)
+void MyEngineSystem::addTextures(std::vector<std::string>& pTextures, std::shared_ptr<GraphicsEngine> pGFX)
 {
 	if (pGFX != nullptr)
 	{
@@ -279,45 +268,27 @@ void MyEngineSystem::createGameAI(const unsigned int pNumberOfAI = 1, const std:
 	}
 }
 
-void MyEngineSystem::createGameAI(const unsigned int pNumberOfAI, const std::vector<Vector2f>& pStartPositions, const Vector2f& pTarget, const std::vector<Vector2f> pWaypoints)
-{
-	if (pNumberOfAI < 1)
-	{
-		printf("\ERROR:: NUMBER OF AI TO BE CREATED IS LESS THAN OR EQUAL TO 0\n");
-		return;
-	}
-	else if (pNumberOfAI != std::size(pStartPositions))
-	{
-		printf("\ERROR:: NUMBER OF AI TO BE CREATED AND THE NUMBER OF POSITIONS PROVIDED ARE NOT EQUAL\n");
-		return;
-	}
-
-	for (unsigned int i = 0; i < pNumberOfAI; i++)
-	{
-		AI* aiEntity = new (std::nothrow) AI(pStartPositions[i], pTarget, pWaypoints);
-
-		if (aiEntity != nullptr)
-		{
-			_aiEntities.push_back(aiEntity);
-			printf("\nSUCCESS:: AI ENTITY CREATED\n");
-		}
-		else
-		{
-			printf("\nERROR:: AI ENTITY CREATED UNSUCCESSFULLY\n");
-		}
-	}
-}
 
 void MyEngineSystem::createGameAI(const unsigned int pNumberOfAI, const std::vector<Vector2f>& pStartPositions, const Vector2f& pTarget, const std::vector<Vector2f> pWaypoints, const unsigned int pTextureID)
 {
 	if (pNumberOfAI < 1)
 	{
-		printf("\ERROR:: NUMBER OF AI TO BE CREATED IS LESS THAN OR EQUAL TO 0\n");
+		printf("\nERROR:: NUMBER OF AI TO BE CREATED IS LESS THAN OR EQUAL TO 0");
+		printf("\nERROR:: AI ENTITY CREATED UNSUCCESSFULLY\n");
 		return;
 	}
-	else if (pNumberOfAI != std::size(pStartPositions))
+	
+	if (pNumberOfAI != std::size(pStartPositions))
 	{
-		printf("\ERROR:: NUMBER OF AI TO BE CREATED AND THE NUMBER OF POSITIONS PROVIDED ARE NOT EQUAL\n");
+		printf("\nERROR:: NUMBER OF AI TO BE CREATED AND THE NUMBER OF POSITIONS PROVIDED ARE NOT EQUAL");
+		printf("\nERROR:: AI ENTITY CREATED UNSUCCESSFULLY\n");
+		return;
+	}
+	
+	if (pTextureID >= std::size(_aiTextures))
+	{
+		printf("\nERROR:: NO TEXTURE HAS BEEN ASSIGNED FOR THE PROVIDED TEXTURE ID");
+		printf("\nERROR:: AI ENTITY CREATED UNSUCCESSFULLY\n");
 		return;
 	}
 
@@ -399,9 +370,6 @@ void MyEngineSystem::destroyGameAI()
 
 void MyEngineSystem::renderGameAI(std::shared_ptr<GraphicsEngine> pGFX)
 {
-	SDL_Rect* rect = nullptr;
-	SDL_Texture* textureToLoad = nullptr;
-
 	if (std::size(_aiTextures) > 0)
 	{
 		if (pGFX != nullptr)
@@ -412,9 +380,14 @@ void MyEngineSystem::renderGameAI(std::shared_ptr<GraphicsEngine> pGFX)
 				{
 					if (aiEntity->getIsAlive())
 					{
+						SDL_Rect* rect = nullptr;
+						SDL_Texture* textureToLoad = nullptr;
 						rect = new SDL_Rect({ (int)aiEntity->getCurrentPosition().x, (int)aiEntity->getCurrentPosition().y, (int)32.0f, (int)32.0f });
-						textureToLoad = _aiTextures.at(aiEntity->getTextureID());
 
+						if (_aiTextures.at(aiEntity->getTextureID() < std::size(_aiTextures)))
+						{
+							textureToLoad = _aiTextures.at(aiEntity->getTextureID());
+						}
 						if (textureToLoad != nullptr)
 						{
 							pGFX->drawTexture(textureToLoad, rect, SDL_FLIP_NONE);

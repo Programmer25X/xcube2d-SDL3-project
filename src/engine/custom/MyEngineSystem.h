@@ -21,7 +21,6 @@ class AI
 	friend class XCube2Engine;
 
 private:
-
 	// State
 	AI_States _currentState = AI_States::Idle;
 
@@ -45,7 +44,6 @@ private:
 public:
 	AI(); // Default Constructor
 	AI(const Vector2f& pPosition, const Vector2f& pTarget, const float pMovementSpeed = 2.0f, const AI_States& pState = AI_States::Idle); // Creating AI entities without waypoints 
-	AI(const Vector2f& pPosition, const Vector2f& pTarget, const std::vector<Vector2f> pPatrolWaypoints, const float pMovementSpeed = 2.0f, const AI_States& pState = AI_States::Idle); // Creating AI entities with waypoints 
 	AI(const Vector2f& pPosition, const Vector2f& pTarget, const std::vector<Vector2f> pPatrolWaypoints, const unsigned int pTextureID, const float pMovementSpeed = 2.0f, const AI_States& pState = AI_States::Idle); // Creating AI entities with waypoints 
 
 	void update();
@@ -96,14 +94,12 @@ private:
 
 
 public:
-
 	MyEngineSystem(); 
 	~MyEngineSystem(); 
 
-	void addTextures(std::map<unsigned int, std::string>& pTextures, std::shared_ptr<GraphicsEngine> pGFX);
+	void addTextures(std::vector<std::string>& pTextures, std::shared_ptr<GraphicsEngine> pGFX);
 
 	void createGameAI(const unsigned int pNumberOfAI, const std::vector<Vector2f>& pStartPositions, const Vector2f& pTarget); // Creating AI entities without waypoints 
-	void createGameAI(const unsigned int pNumberOfAI, const std::vector<Vector2f>& pStartPositions, const Vector2f& pTarget, const std::vector<Vector2f> pWaypoints); // Creating AI entities with waypoints
 	void createGameAI(const unsigned int pNumberOfAI, const std::vector<Vector2f>& pStartPositions, const Vector2f& pTarget, const std::vector<Vector2f> pWaypoints, const unsigned int pTextureID); // Creating AI entities with waypoints
 
 
