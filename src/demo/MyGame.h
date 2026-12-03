@@ -3,6 +3,8 @@
 
 #include "../engine/AbstractGame.h"
 
+#include <map> 
+
 struct GameKey {
 	Point2 pos;
 	bool isAlive;

@@ -7,6 +7,7 @@
 
 #include <vector>
 #include <queue>
+#include <map>
 
 
 /* ==========================================
@@ -37,12 +38,15 @@ private:
 	float _maxHealth = 100.0f; 
 	bool _isAlive = false; 
 
+	// Textures 
+	unsigned int _textureID = 0;
+
 
 public:
 	AI(); // Default Constructor
 	AI(const Vector2f& pPosition, const Vector2f& pTarget, const float pMovementSpeed = 2.0f, const AI_States& pState = AI_States::Idle); // Creating AI entities without waypoints 
 	AI(const Vector2f& pPosition, const Vector2f& pTarget, const std::vector<Vector2f> pPatrolWaypoints, const float pMovementSpeed = 2.0f, const AI_States& pState = AI_States::Idle); // Creating AI entities with waypoints 
-
+	AI(const Vector2f& pPosition, const Vector2f& pTarget, const std::vector<Vector2f> pPatrolWaypoints, const unsigned int pTextureID, const float pMovementSpeed = 2.0f, const AI_States& pState = AI_States::Idle); // Creating AI entities with waypoints 
 
 	void update();
 	void manageStates();
@@ -62,6 +66,7 @@ public:
 	const float getMaxHealth() const;
 	const bool getIsAlive() const; 
 	const std::string getCurrentState() const;
+	const unsigned int getTextureID() const;
 
 	void setCurrentState(const AI_States& pState); 
 	void setCurrentPosition(const Vector2f& pPosition);
@@ -72,6 +77,7 @@ public:
 	void setCurrentHealth(const float pCurrentHealth);
 	void setMaxHealth(const float pMaxHealth);
 	void setIsAlive(const bool pIsAlive); 
+	void setTextureID(const unsigned int pTextureID); 
 };
 
 
@@ -84,15 +90,22 @@ class MyEngineSystem
 	friend class XCube2Engine;
 
 private:
+	std::vector<SDL_Texture*> _aiTextures; 
+	std::vector<std::string> _aiSurfaceFileNames; 
 	std::vector<AI*> _aiEntities = {};
+
 
 public:
 
 	MyEngineSystem(); 
 	~MyEngineSystem(); 
 
+	void addTextures(std::map<unsigned int, std::string>& pTextures, std::shared_ptr<GraphicsEngine> pGFX);
+
 	void createGameAI(const unsigned int pNumberOfAI, const std::vector<Vector2f>& pStartPositions, const Vector2f& pTarget); // Creating AI entities without waypoints 
 	void createGameAI(const unsigned int pNumberOfAI, const std::vector<Vector2f>& pStartPositions, const Vector2f& pTarget, const std::vector<Vector2f> pWaypoints); // Creating AI entities with waypoints
+	void createGameAI(const unsigned int pNumberOfAI, const std::vector<Vector2f>& pStartPositions, const Vector2f& pTarget, const std::vector<Vector2f> pWaypoints, const unsigned int pTextureID); // Creating AI entities with waypoints
+
 
 	void updateGameAI(std::shared_ptr<GraphicsEngine> pGFX, Vector2f& pTargetPosition);
 	void getGameAIInformation();

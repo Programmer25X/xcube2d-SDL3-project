@@ -30,6 +30,18 @@ AI::AI(const Vector2f& pPosition, const Vector2f& pTarget, const std::vector<Vec
 	_currentState = pState;
 }
 
+AI::AI(const Vector2f& pPosition, const Vector2f& pTarget, const std::vector<Vector2f> pPatrolWaypoints, const unsigned int pTextureID, const float pMovementSpeed, const AI_States& pState)
+{
+	_isAlive = true;
+	_currentHealth = _maxHealth;
+	_currentPosition = pPosition;
+	_targetPosition = pTarget;
+	for (Vector2f waypoint : pPatrolWaypoints) { _waypoints.push(waypoint); }
+	_movementSpeed = std::abs(pMovementSpeed); // The absolute value prevents speed from being negative, as speed is a scalar quantity. 
+	_currentState = pState;
+	_textureID = pTextureID;
+}
+
 void AI::update()
 {
 	determineState(); // Decision Logic 
@@ -156,6 +168,10 @@ void AI::setMaxHealth(const float pMaxHealth) { _maxHealth = pMaxHealth; }
 
 void AI::setIsAlive(const bool pIsAlive) { _isAlive = pIsAlive; }
 
+void AI::setTextureID(const unsigned int pTextureID) { _textureID = pTextureID; }
+
+const unsigned int AI::getTextureID() const { return _textureID; }
+
 const std::string AI::getCurrentState() const
 {
 	switch (_currentState)
@@ -169,7 +185,6 @@ const std::string AI::getCurrentState() const
 
 	return "NO VALID STATE";
 }
-
 
 
 /* ==========================================
@@ -186,6 +201,49 @@ MyEngineSystem::~MyEngineSystem()
 	destroyGameAI(); 
 	printf("DEBUG: MyEngineSystem::~MyEngineSystem() finished\n");
 }
+
+void MyEngineSystem::addTextures(std::map<unsigned int, std::string>& pTextures, std::shared_ptr<GraphicsEngine> pGFX)
+{
+	if (pGFX != nullptr)
+	{
+		for (unsigned int i = 0; i < std::size(pTextures); i++)
+		{
+			if (!pTextures.at(i).empty())
+			{
+				std::string& fileName = pTextures.at(i);
+				SDL_Texture* textureToAdd = nullptr;
+				SDL_Surface* textureSurface = IMG_Load(fileName.c_str());
+
+				if (textureSurface != nullptr)
+				{
+					textureToAdd = pGFX->createTextureFromSurface(textureSurface);
+
+					if (textureToAdd != nullptr)
+					{
+						_aiTextures.push_back(textureToAdd);
+						_aiSurfaceFileNames.push_back(pTextures.at(i));
+						printf("%s\n", _aiSurfaceFileNames.at(i).c_str()); 
+					}
+					else
+					{
+						printf("ERROR:: TEXTURE TO ADD NULL\n");
+					}
+
+				}
+				else
+				{
+					printf("ERROR:: SURFACE NULL\n");
+				}
+			}
+		}
+	}
+	else
+	{
+		printf("\ERROR:: GRAPHICS ENGINE NULL\n");
+	}
+}
+
+
 
 /// <summary>
 /// Creates the specified number of AI entities
@@ -250,6 +308,35 @@ void MyEngineSystem::createGameAI(const unsigned int pNumberOfAI, const std::vec
 	}
 }
 
+void MyEngineSystem::createGameAI(const unsigned int pNumberOfAI, const std::vector<Vector2f>& pStartPositions, const Vector2f& pTarget, const std::vector<Vector2f> pWaypoints, const unsigned int pTextureID)
+{
+	if (pNumberOfAI < 1)
+	{
+		printf("\ERROR:: NUMBER OF AI TO BE CREATED IS LESS THAN OR EQUAL TO 0\n");
+		return;
+	}
+	else if (pNumberOfAI != std::size(pStartPositions))
+	{
+		printf("\ERROR:: NUMBER OF AI TO BE CREATED AND THE NUMBER OF POSITIONS PROVIDED ARE NOT EQUAL\n");
+		return;
+	}
+
+	for (unsigned int i = 0; i < pNumberOfAI; i++)
+	{
+		AI* aiEntity = new (std::nothrow) AI(pStartPositions[i], pTarget, pWaypoints, pTextureID);
+
+		if (aiEntity != nullptr)
+		{
+			_aiEntities.push_back(aiEntity);
+			printf("\nSUCCESS:: AI ENTITY CREATED\n");
+		}
+		else
+		{
+			printf("\nERROR:: AI ENTITY CREATED UNSUCCESSFULLY\n");
+		}
+	}
+}
+
 /// <summary>
 /// Updates AI inside the game loop
 /// </summary>
@@ -276,12 +363,13 @@ void MyEngineSystem::getGameAIInformation()
 		if (_aiEntities.at(i) != nullptr)
 		{
 			printf("\nAI ID: %d ", i+1);
+			printf("\nAI TEXTURE ID: %d", _aiEntities.at(i)->getTextureID());
 			printf("\nAI ALIVE: %s", _aiEntities.at(i)->getIsAlive() ? "TRUE" : "FALSE\n"); 
 			printf("\nAI HEALTH: %f", _aiEntities.at(i)->getCurrentHealth());
 			printf("\nAI MAX HEALTH: %f", _aiEntities.at(i)->getMaxHealth()); 
-			printf("\nAI POSITION: (X: %f, Y: %f", _aiEntities.at(i)->getCurrentPosition().x, _aiEntities.at(i)->getCurrentPosition().y);
+			printf("\nAI POSITION: (X: %f, Y: %f)", _aiEntities.at(i)->getCurrentPosition().x, _aiEntities.at(i)->getCurrentPosition().y);
 			printf("\nAI TARGET POSITION: (X: %f, Y: %f)", _aiEntities.at(i)->getTargetPosition().x, _aiEntities.at(i)->getTargetPosition().y); 
-			printf("\nAI VELOCITY: (X: %f, Y: %f", _aiEntities.at(i)->getCurrentVelocity().x, _aiEntities.at(i)->getCurrentVelocity().y);
+			printf("\nAI VELOCITY: (X: %f, Y: %f)", _aiEntities.at(i)->getCurrentVelocity().x, _aiEntities.at(i)->getCurrentVelocity().y);
 			printf("\nAI MOVEMENT SPEED: %f", _aiEntities.at(i)->getMovementSpeed());
 			printf("\nAI STATE: %s\n\n", (_aiEntities.at(i)->getCurrentState()).c_str()); 
 		}
@@ -309,11 +397,50 @@ void MyEngineSystem::destroyGameAI()
 	}
 }
 
+void MyEngineSystem::renderGameAI(std::shared_ptr<GraphicsEngine> pGFX)
+{
+	if (std::size(_aiTextures) > 0)
+	{
+		if (pGFX != nullptr)
+		{
+			for (AI* aiEntity : _aiEntities)
+			{
+				if (aiEntity != nullptr)
+				{
+					if (aiEntity->getIsAlive())
+					{
+						SDL_Rect* rect = new SDL_Rect({ (int)aiEntity->getCurrentPosition().x, (int)aiEntity->getCurrentPosition().y, (int)32.0f, (int)32.0f });
+						SDL_Texture* textureToLoad = _aiTextures.at(aiEntity->getTextureID());
+						pGFX->drawTexture(textureToLoad, rect, SDL_FLIP_NONE);
+					}
+				}
+				else
+				{
+					printf("\WARNING:: AI ENTITY NULL\n");
+				}
+			}
+		}
+		else
+		{
+			printf("\ERROR:: GRAPHICS ENGINE NULL\n");
+		}
+	}
+	else
+	{
+		printf("\ERROR:: NO TEXTURES CACHED\n");
+	}
+
+}
+
 /// <summary>
 /// Renders the AI -- This will be changed later for textures
 /// </summary>
 /// <param name="pGFX"></param>
-void MyEngineSystem::renderGameAI(std::shared_ptr<GraphicsEngine> pGFX)
+/// 
+/// 
+/// 
+/*
+* void MyEngineSystem::renderGameAI(std::shared_ptr<GraphicsEngine> pGFX)
 {
 	if (pGFX != nullptr)
 	{
@@ -332,7 +459,9 @@ void MyEngineSystem::renderGameAI(std::shared_ptr<GraphicsEngine> pGFX)
 	}
 	else
 	{
-		printf("\WARNING:: GRAPHICS ENGINE NULL\n");
+		printf("\ERROR:: GRAPHICS ENGINE NULL\n");
 	}
 }
+*/
+
 
