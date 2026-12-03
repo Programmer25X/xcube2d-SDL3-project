@@ -90,9 +90,9 @@ class MyEngineSystem
 	friend class XCube2Engine;
 
 private:
-	std::vector<SDL_Texture*> _aiTextures; 
-	std::vector<std::string> _aiSurfaceFileNames; 
 	std::vector<AI*> _aiEntities = {};
+	std::vector<SDL_Texture*> _aiTextures = {};
+	std::vector<std::string> _aiSurfaceFileNames = {};
 
 
 public:

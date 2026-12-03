@@ -382,23 +382,26 @@ void MyEngineSystem::getGameAIInformation()
 
 void MyEngineSystem::destroyGameAI()
 {
+
 	for (AI* aiEntity : _aiEntities)
 	{
 		if (aiEntity != nullptr)
 		{
 			delete aiEntity;
 			aiEntity = nullptr; 
-			//printf("SUCCESS:: AI ENTITY DELETED\n");
 		}
 		else
 		{
 			printf("\ERROR:: AI ENTITY NULL\n");
-		}
+		}	
 	}
 }
 
 void MyEngineSystem::renderGameAI(std::shared_ptr<GraphicsEngine> pGFX)
 {
+	SDL_Rect* rect = nullptr;
+	SDL_Texture* textureToLoad = nullptr;
+
 	if (std::size(_aiTextures) > 0)
 	{
 		if (pGFX != nullptr)
@@ -409,9 +412,17 @@ void MyEngineSystem::renderGameAI(std::shared_ptr<GraphicsEngine> pGFX)
 				{
 					if (aiEntity->getIsAlive())
 					{
-						SDL_Rect* rect = new SDL_Rect({ (int)aiEntity->getCurrentPosition().x, (int)aiEntity->getCurrentPosition().y, (int)32.0f, (int)32.0f });
-						SDL_Texture* textureToLoad = _aiTextures.at(aiEntity->getTextureID());
-						pGFX->drawTexture(textureToLoad, rect, SDL_FLIP_NONE);
+						rect = new SDL_Rect({ (int)aiEntity->getCurrentPosition().x, (int)aiEntity->getCurrentPosition().y, (int)32.0f, (int)32.0f });
+						textureToLoad = _aiTextures.at(aiEntity->getTextureID());
+
+						if (textureToLoad != nullptr)
+						{
+							pGFX->drawTexture(textureToLoad, rect, SDL_FLIP_NONE);
+						}
+						else
+						{
+							printf("\WARNING:: TEXTURE TO LOAD IS NULL\n");
+						}
 					}
 				}
 				else
@@ -431,37 +442,5 @@ void MyEngineSystem::renderGameAI(std::shared_ptr<GraphicsEngine> pGFX)
 	}
 
 }
-
-/// <summary>
-/// Renders the AI -- This will be changed later for textures
-/// </summary>
-/// <param name="pGFX"></param>
-/// 
-/// 
-/// 
-/*
-* void MyEngineSystem::renderGameAI(std::shared_ptr<GraphicsEngine> pGFX)
-{
-	if (pGFX != nullptr)
-	{
-		for (AI* aiEntity : _aiEntities)
-		{
-			if (aiEntity != nullptr)
-			{
-				if (aiEntity->getIsAlive())
-				{
-					SDL_Rect* rect = new SDL_Rect({ (int)aiEntity->getCurrentPosition().x, (int)aiEntity->getCurrentPosition().y, (int)32.0f, (int)32.0f });
-					SDL_Color white = SDL_COLOR_AQUA;
-					pGFX->drawRect(rect, white);
-				}
-			}
-		}
-	}
-	else
-	{
-		printf("\ERROR:: GRAPHICS ENGINE NULL\n");
-	}
-}
-*/
 
 
