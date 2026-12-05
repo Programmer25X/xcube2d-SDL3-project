@@ -92,6 +92,8 @@ private:
 	std::vector<SDL_Texture*> _aiTextures = {};
 	std::vector<std::string> _aiSurfaceFileNames = {};
 
+	bool _updateGameAI = true; 
+
 
 public:
 	MyEngineSystem(); 
