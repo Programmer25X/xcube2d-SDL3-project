@@ -197,31 +197,45 @@ void MyEngineSystem::addTextures(std::vector<std::string>& pTextures, std::share
 	{
 		for (unsigned int i = 0; i < std::size(pTextures); i++)
 		{
+			bool addTexture = true;
+
 			if (!pTextures.at(i).empty())
 			{
-				std::string& fileName = pTextures.at(i);
-				SDL_Texture* textureToAdd = nullptr;
-				SDL_Surface* textureSurface = IMG_Load(fileName.c_str());
-
-				if (textureSurface != nullptr)
+				for (const std::string& filepath : _aiSurfaceFileNames)
 				{
-					textureToAdd = pGFX->createTextureFromSurface(textureSurface);
-
-					if (textureToAdd != nullptr)
+					if (filepath == pTextures.at(i))
 					{
-						_aiTextures.push_back(textureToAdd);
-						_aiSurfaceFileNames.push_back(pTextures.at(i));
-						printf("%s\n", _aiSurfaceFileNames.at(i).c_str()); 
+						printf("\nWARNING:: TEXTURE WITH FILE PATH \"%s\" ALREADY CACHED", filepath.c_str());
+						addTexture = false;
+					}
+				}
+
+				if (addTexture)
+				{
+					std::string& fileName = pTextures.at(i);
+					SDL_Texture* textureToAdd = nullptr;
+					SDL_Surface* textureSurface = IMG_Load(fileName.c_str());
+
+					if (textureSurface != nullptr)
+					{
+						textureToAdd = pGFX->createTextureFromSurface(textureSurface);
+
+						if (textureToAdd != nullptr)
+						{
+							_aiTextures.push_back(textureToAdd);
+							_aiSurfaceFileNames.push_back(pTextures.at(i));
+							//printf("%s\n", _aiSurfaceFileNames.at(i).c_str());
+						}
+						else
+						{
+							printf("ERROR:: TEXTURE TO ADD NULL\n");
+						}
+
 					}
 					else
 					{
-						printf("ERROR:: TEXTURE TO ADD NULL\n");
+						printf("ERROR:: SURFACE NULL\n");
 					}
-
-				}
-				else
-				{
-					printf("ERROR:: SURFACE NULL\n");
 				}
 			}
 		}
@@ -230,6 +244,41 @@ void MyEngineSystem::addTextures(std::vector<std::string>& pTextures, std::share
 	{
 		printf("\ERROR:: GRAPHICS ENGINE NULL\n");
 	}
+}
+
+void MyEngineSystem::displayCachedTextures()
+{
+	printf("\n\nCACHED AI TEXTURES:");
+
+	for (unsigned int i = 0; i < std::size(_aiSurfaceFileNames); i++)
+	{
+		printf("\nTEXTURE ID: %d\tTEXTURE FILE: %s", i, _aiSurfaceFileNames.at(i).c_str()); 
+	}
+
+	printf("\n"); 
+}
+
+void MyEngineSystem::destroyAITextures()
+{
+	for (SDL_Texture* aiTexture : _aiTextures)
+	{
+		if (aiTexture != nullptr)
+		{
+			delete aiTexture;
+			aiTexture = nullptr;
+		}
+		else
+		{
+			printf("ERROR:: AI TEXTURE NULL\n");
+		}
+	}
+
+	for(const std::string& filepath : _aiSurfaceFileNames)
+	{
+		_aiSurfaceFileNames.pop_back(); 
+	}
+
+	printf("\nSUCCESS:: AI TEXTURES DELETED"); 
 }
 
 
@@ -259,7 +308,7 @@ void MyEngineSystem::createGameAI(const unsigned int pNumberOfAI = 1, const std:
 		if (aiEntity != nullptr)
 		{
 			_aiEntities.push_back(aiEntity);
-			printf("\nSUCCESS:: AI ENTITY CREATED\n");
+			//printf("\nSUCCESS:: AI ENTITY CREATED");
 		}
 		else
 		{
@@ -299,7 +348,7 @@ void MyEngineSystem::createGameAI(const unsigned int pNumberOfAI, const std::vec
 		if (aiEntity != nullptr)
 		{
 			_aiEntities.push_back(aiEntity);
-			printf("\nSUCCESS:: AI ENTITY CREATED\n");
+			//printf("\nSUCCESS:: AI ENTITY CREATED");
 		}
 		else
 		{
@@ -329,6 +378,8 @@ void MyEngineSystem::updateGameAI(std::shared_ptr<GraphicsEngine> pGFX, Vector2f
 /// </summary>
 void MyEngineSystem::getGameAIInformation()
 {
+	printf("\n\nGAME AI INFORMATION:");
+
 	for (unsigned int i = 0; i < std::size(_aiEntities); i++)
 	{
 		if (_aiEntities.at(i) != nullptr)

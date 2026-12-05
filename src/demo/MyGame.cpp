@@ -25,6 +25,8 @@ MyGame::MyGame() : AbstractGame(), score(0), lives(3), numKeys(5), gameWon(false
 	mySystem->addTextures(aiTextures, gfx);
 	mySystem->addTextures(aiTextures2, gfx);
 
+	mySystem->displayCachedTextures(); 
+
 	mySystem->createGameAI(2, aiPosition1, Vector2f(box.x, box.y), aiWaypoints1, 1);
 	mySystem->createGameAI(1, aiPosition2, Vector2f(box.x, box.y), aiWaypoints2, 2);
 

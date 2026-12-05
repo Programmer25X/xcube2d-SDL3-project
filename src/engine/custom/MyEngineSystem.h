@@ -98,6 +98,8 @@ public:
 	~MyEngineSystem(); 
 
 	void addTextures(std::vector<std::string>& pTextures, std::shared_ptr<GraphicsEngine> pGFX);
+	void displayCachedTextures(); 
+	void destroyAITextures();
 
 	void createGameAI(const unsigned int pNumberOfAI, const std::vector<Vector2f>& pStartPositions, const Vector2f& pTarget); // Creating AI entities without waypoints 
 	void createGameAI(const unsigned int pNumberOfAI, const std::vector<Vector2f>& pStartPositions, const Vector2f& pTarget, const std::vector<Vector2f> pWaypoints, const unsigned int pTextureID); // Creating AI entities with waypoints
