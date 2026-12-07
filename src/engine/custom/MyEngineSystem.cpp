@@ -196,6 +196,7 @@ MyEngineSystem::~MyEngineSystem()
 {
 	printf("DEBUG: MyEngineSystem::~MyEngineSystem() started\n");
 	destroyGameAI(); 
+	destroyAITextures();
 	printf("DEBUG: MyEngineSystem::~MyEngineSystem() finished\n");
 }
 
@@ -227,6 +228,8 @@ void MyEngineSystem::addTextures(std::vector<std::string>& pTextures, std::share
 					if (textureSurface != nullptr) // Checks if the created surface is null
 					{
 						textureToAdd = pGFX->createTextureFromSurface(textureSurface); // Creates the new texture to be cached bu using the created surface
+						SDL_DestroySurface(textureSurface); // Destroys the SDL_Surface used to create the texture
+						textureSurface = nullptr; 
 
 						if (textureToAdd != nullptr) // Checks if the created texture is null
 						{
@@ -242,6 +245,7 @@ void MyEngineSystem::addTextures(std::vector<std::string>& pTextures, std::share
 					{
 						printf("ERROR:: SURFACE NULL\n");
 					}
+
 				}
 			}
 		}
@@ -282,7 +286,7 @@ void MyEngineSystem::destroyAITextures()
 	{
 		if (aiTexture != nullptr)  // Checks if the game AI texture is null
 		{
-			delete aiTexture;
+			SDL_DestroyTexture(aiTexture);
 			aiTexture = nullptr;
 		}
 		else
@@ -492,7 +496,7 @@ void MyEngineSystem::renderGameAI(std::shared_ptr<GraphicsEngine> pGFX)
 				{
 					SDL_Rect* rect = nullptr;
 					SDL_Texture* textureToLoad = nullptr;
-					rect = new SDL_Rect({ (int)aiEntity->getCurrentPosition().x, (int)aiEntity->getCurrentPosition().y, (int)32.0f, (int)32.0f });
+					rect = new  (std::nothrow) SDL_Rect({ (int)aiEntity->getCurrentPosition().x, (int)aiEntity->getCurrentPosition().y, (int)32.0f, (int)32.0f });
 
 					if (_aiTextures.at(aiEntity->getTextureID() < std::size(_aiTextures)))  // Checks if textureID exists
 					{
@@ -505,6 +509,12 @@ void MyEngineSystem::renderGameAI(std::shared_ptr<GraphicsEngine> pGFX)
 					else
 					{
 						printf("\WARNING:: TEXTURE TO LOAD IS NULL\n");
+					}
+
+					if (rect != nullptr)
+					{
+						delete rect;
+						rect = nullptr;
 					}
 				}
 			}
