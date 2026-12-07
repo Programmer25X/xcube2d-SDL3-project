@@ -31,13 +31,18 @@ AI::AI(const Vector2f& pPosition, const Vector2f& pTarget, const std::vector<Vec
 	_currentState = pState;
 	_textureID = pTextureID;
 }
-
+/// <summary>
+/// Updates the AI entity's behaviour during runtime
+/// </summary>
 void AI::update()
 {
 	determineState(); // Decision Logic 
 	manageStates(); // Finite-State Machine 
 }
 
+/// <summary>
+/// // AI entity's finite-state machine (FSM). States can be added and removed from this if needed
+/// </summary>
 void AI::manageStates()
 {
 	switch (_currentState)
@@ -50,6 +55,9 @@ void AI::manageStates()
 	}
 }
 
+/// <summary>
+/// The decision logic that determines the AI entity's behaviour. Conditions and states can be added or removed if needed
+/// </summary>
 void AI::determineState()
 {
 	if (!_isAlive) return; 
@@ -74,6 +82,9 @@ void AI::determineState()
 	_currentState = AI_States::Idle; return;
 }
 
+/// <summary>
+/// Allows the AI entity to move between the defined waypoints. This was implimented by creating a circular queue of waypoints
+/// </summary>
 void AI::patrol()
 {
 	if (!_waypoints.empty()) // Checks if there are waypoints in the queue 
@@ -97,6 +108,10 @@ void AI::patrol()
 	}
 }
 
+/// <summary>
+/// Calculates and gets distance from the AI entity's target. This is calculated by using Pythagoras' Theorem
+/// </summary>
+/// <returns></returns>
 const float AI::calculateDistanceFromTarget() const
 {
 	// Using Pythagoras to calculate the distance between game AI entity and target
@@ -106,6 +121,9 @@ const float AI::calculateDistanceFromTarget() const
 	return distance; 
 }
 
+/// <summary>
+/// Allows the AI entity to chase their current target
+/// </summary>
 void AI::chase()
 {
 	if (_currentPosition.x < _targetPosition.x) { _currentPosition.x += _movementSpeed; } // Move right
@@ -114,6 +132,9 @@ void AI::chase()
 	if (_currentPosition.y > _targetPosition.y) { _currentPosition.y -= _movementSpeed; } // Move up
 }
 
+/// <summary>
+/// /// Allows the AI entity to flee from their current target
+/// </summary>
 void AI::flee()
 {
 	if (_currentPosition.x < _targetPosition.x) { _currentPosition.x -= _movementSpeed; } // Move left
@@ -125,25 +146,65 @@ void AI::flee()
 
 // Getter methods
 
-const Vector2f AI::getCurrentPosition() const { return _currentPosition; } // Gets the AI entity's current x and y position 
+/// <summary>
+/// Gets the AI entity's current x and y position
+/// </summary>
+/// <returns></returns>
+const Vector2f AI::getCurrentPosition() const { return _currentPosition; }  
 
-const Vector2f AI::getCurrentVelocity() const { return _currentVelocity;} // Gets the AI entity's current x and y velocity 
+/// <summary>
+/// Gets the AI entity's current x and y velocity 
+/// </summary>
+/// <returns></returns>
+const Vector2f AI::getCurrentVelocity() const { return _currentVelocity;} 
 
-const Vector2f AI::getTargetPosition() const { return _targetPosition; } // Gets the AI entity's x and y target position 
+/// <summary>
+/// Gets the AI entity's x and y target position
+/// </summary>
+/// <returns></returns>
+const Vector2f AI::getTargetPosition() const { return _targetPosition; }  
 
-const float AI::getMovementSpeed() const { return _movementSpeed;} // Gets the AI entity's current movement speed
+/// <summary>
+/// Gets the AI entity's current movement speed
+/// </summary>
+/// <returns></returns>
+const float AI::getMovementSpeed() const { return _movementSpeed;} 
 
-const float AI::getProximityRange() const { return _proximityRange; } // Gets the entity's AI proximity detecton range 
+/// <summary>
+/// Gets the entity's AI proximity detecton range 
+/// </summary>
+/// <returns></returns>
+const float AI::getProximityRange() const { return _proximityRange; }
 
-const float AI::getCurrentHealth() const { return _currentHealth; } // Gets the AI entity's current health
+/// <summary>
+/// // Gets the AI entity's current health
+/// </summary>
+/// <returns></returns>
+const float AI::getCurrentHealth() const { return _currentHealth; } 
 
-const float AI::getMaxHealth() const { return _maxHealth; } // Gets the AI entity's maximum health
+/// <summary>
+/// Gets the AI entity's maximum health
+/// </summary>
+/// <returns></returns
+const float AI::getMaxHealth() const { return _maxHealth; } 
 
-const bool AI::getIsAlive() const { return _isAlive; } // Gets if the AI entity is alive
+/// <summary>
+/// Gets if the AI entity is alive
+/// </summary>
+/// <returns></returns>
+const bool AI::getIsAlive() const { return _isAlive; } 
 
-const unsigned int AI::getTextureID() const { return _textureID; } // Gets the AI entity's textureID
+/// <summary>
+/// Gets the AI entity's textureID
+/// </summary>
+/// <returns></returns>
+const unsigned int AI::getTextureID() const { return _textureID; } 
 
-const std::string AI::getCurrentState() const // Gets the AI entity's current state 
+/// <summary>
+/// Gets the AI entity's current state
+/// </summary>
+/// <returns></returns>
+const std::string AI::getCurrentState() const  
 {
 	switch (_currentState)
 	{
@@ -160,25 +221,65 @@ const std::string AI::getCurrentState() const // Gets the AI entity's current st
 
 // Setter methods
 
-void AI::setCurrentState(const AI_States& pState) { _currentState = pState; } // Sets the AI entity's current movement speed
+/// <summary>
+/// Sets the AI entity's current movement speed
+/// </summary>
+/// <param name="pState"></param>
+void AI::setCurrentState(const AI_States& pState) { _currentState = pState; } 
 
-void AI::setCurrentPosition(const Vector2f& pPosition) { _currentPosition = pPosition;} // Sets the AI entity's current x and y position
+/// <summary>
+/// Sets the AI entity's current x and y position
+/// </summary>
+/// <param name="pPosition"></param>
+void AI::setCurrentPosition(const Vector2f& pPosition) { _currentPosition = pPosition;} 
 
-void AI::setTarget(const Vector2f& pTargetPosition) { _targetPosition = pTargetPosition; } // Sets the AI entity's current x and y target position 
+/// <summary>
+/// Sets the AI entity's current x and y target position
+/// </summary>
+/// <param name="pTargetPosition"></param>
+void AI::setTarget(const Vector2f& pTargetPosition) { _targetPosition = pTargetPosition; }  
 
-void AI::setVelocity(const Vector2f& pVelocity) { _currentVelocity = pVelocity; } // Sets the AI entity's current x and y velocity
+/// <summary>
+/// Sets the AI entity's current x and y velocity
+/// </summary>
+/// <param name="pVelocity"></param>
+void AI::setVelocity(const Vector2f& pVelocity) { _currentVelocity = pVelocity; } 
 
-void AI::setMovementSpeed(const float pMovementSpeed) { _movementSpeed = std::abs(pMovementSpeed); } // Sets the AI entity's current movement speed - the absolute value prevents speed from being negative, as it is a scalar quantity 
+/// <summary>
+///  Sets the AI entity's current movement speed - the absolute value prevents speed from being negative, as it is a scalar quantity 
+/// </summary>
+/// <param name="pMovementSpeed"></param>
+void AI::setMovementSpeed(const float pMovementSpeed) { _movementSpeed = std::abs(pMovementSpeed); }
 
-void AI::setProximityRange(const float pProximityRange) { _proximityRange = std::abs(pProximityRange); } // Sets the AI entity's proximity detection range - the absolute value prevents proximity range from being negative, as it is a scalar quantity.
+/// <summary>
+/// Sets the AI entity's proximity detection range - the absolute value prevents proximity range from being negative, as it is a scalar quantity
+/// </summary>
+/// <param name="pProximityRange"></param>
+void AI::setProximityRange(const float pProximityRange) { _proximityRange = std::abs(pProximityRange); } 
 
-void AI::setCurrentHealth(const float pCurrentHealth) { _currentHealth = pCurrentHealth; } // // Sets the AI entity's current health
+/// <summary>
+///  Sets the AI entity's current health
+/// </summary>
+/// <param name="pCurrentHealth"></param>
+void AI::setCurrentHealth(const float pCurrentHealth) { _currentHealth = pCurrentHealth; }
 
-void AI::setMaxHealth(const float pMaxHealth) { _maxHealth = pMaxHealth; } // Sets the AI entity's maximum health
+/// <summary>
+/// Sets the AI entity's maximum health
+/// </summary>
+/// <param name="pMaxHealth"></param>
+void AI::setMaxHealth(const float pMaxHealth) { _maxHealth = pMaxHealth; }
 
-void AI::setIsAlive(const bool pIsAlive) { _isAlive = pIsAlive; } // Sets if the AI entity us alive
+/// <summary>
+/// // Sets if the AI entity us alive
+/// </summary>
+/// <param name="pIsAlive"></param>
+void AI::setIsAlive(const bool pIsAlive) { _isAlive = pIsAlive; }
 
-void AI::setTextureID(const unsigned int pTextureID) { _textureID = pTextureID; } // Sets the AI entity's textureID
+/// <summary>
+/// Sets the AI entity's textureID
+/// </summary>
+/// <param name="pTextureID"></param>
+void AI::setTextureID(const unsigned int pTextureID) { _textureID = pTextureID; }
 
 
 
@@ -200,6 +301,11 @@ MyEngineSystem::~MyEngineSystem()
 	printf("DEBUG: MyEngineSystem::~MyEngineSystem() finished\n");
 }
 
+/// <summary>
+/// Adds and caches the textures needed for the game AI entities
+/// </summary>
+/// <param name="pTextures"></param>
+/// <param name="pGFX"></param>
 void MyEngineSystem::addTextures(std::vector<std::string>& pTextures, std::shared_ptr<GraphicsEngine> pGFX)
 {
 	if (pGFX != nullptr) // Checks if the graphics system esists 
@@ -238,7 +344,7 @@ void MyEngineSystem::addTextures(std::vector<std::string>& pTextures, std::share
 						}
 						else
 						{
-							printf("ERROR:: TEXTURE TO ADD NULL\n");
+							printf("ERROR:: TEXTURE TO ADD IS NULL - CHECK THE BUILD DIRECTORY\n");
 						}
 					}
 					else
@@ -256,7 +362,10 @@ void MyEngineSystem::addTextures(std::vector<std::string>& pTextures, std::share
 	}
 }
 
-void MyEngineSystem::displayCachedTextures()
+/// <summary>
+/// Displays the information for the cached textures in the console
+/// </summary>
+void MyEngineSystem::displayCachedTexturesInformation()
 {
 	if (_aiSurfaceFileNames.empty()) // Checks if no game AI texture files are listed
 	{
@@ -274,6 +383,9 @@ void MyEngineSystem::displayCachedTextures()
 	printf("\n"); 
 }
 
+/// <summary>
+/// // Destroys the cached AI textures to prevent memory leaks 
+/// </summary>
 void MyEngineSystem::destroyAITextures()
 {
 	if (_aiTextures.empty()) // Checks if no game AI texture files are listed
@@ -366,7 +478,7 @@ void MyEngineSystem::createGameAI(const unsigned int pNumberOfAI, const std::vec
 	{
 		printf("\nERROR:: NO TEXTURE HAS BEEN ASSIGNED FOR THE PROVIDED TEXTURE ID: %d", pTextureID);
 		printf("\nERROR:: AI ENTITY CREATED UNSUCCESSFULLY");
-		displayCachedTextures(); // Displays cached texture information to the user
+		displayCachedTexturesInformation(); // Displays cached texture information to the user
 		return;
 	}
 
@@ -387,7 +499,7 @@ void MyEngineSystem::createGameAI(const unsigned int pNumberOfAI, const std::vec
 }
 
 /// <summary>
-/// Updates AI inside the game loop
+/// Updates AI inside the game loop, updating their current target and behaviours if needed
 /// </summary>
 /// <param name="pGFX"></param>
 void MyEngineSystem::updateGameAI(std::shared_ptr<GraphicsEngine> pGFX, Vector2f& pTargetPosition)
@@ -420,7 +532,7 @@ void MyEngineSystem::updateGameAI(std::shared_ptr<GraphicsEngine> pGFX, Vector2f
 }
 
 /// <summary>
-/// Prints the information of each AI
+/// Prints the information of each game AI entity to the console 
 /// </summary>
 void MyEngineSystem::getGameAIInformation()
 {
@@ -454,6 +566,9 @@ void MyEngineSystem::getGameAIInformation()
 	}
 }
 
+/// <summary>
+/// Destroys each game AI entity to prevent memory leaks
+/// </summary>
 void MyEngineSystem::destroyGameAI()
 {
 	if (_aiEntities.empty()) // // Checks if no game AI exist
@@ -476,6 +591,10 @@ void MyEngineSystem::destroyGameAI()
 	}
 }
 
+/// <summary>
+/// Renders each game AI entity on screen using the graphics system
+/// </summary>
+/// <param name="pGFX"></param>
 void MyEngineSystem::renderGameAI(std::shared_ptr<GraphicsEngine> pGFX)
 {
 	if (!_updateGameAI) return; 
@@ -528,7 +647,6 @@ void MyEngineSystem::renderGameAI(std::shared_ptr<GraphicsEngine> pGFX)
 	{
 		printf("\ERROR:: GRAPHICS ENGINE NULL\n");
 	}
-
 }
 
 

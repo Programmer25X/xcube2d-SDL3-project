@@ -46,36 +46,36 @@ public:
 	AI(const Vector2f& pPosition, const Vector2f& pTarget, const float pMovementSpeed = 2.0f, const AI_States& pState = AI_States::Idle); // Creating AI entities without waypoints 
 	AI(const Vector2f& pPosition, const Vector2f& pTarget, const std::vector<Vector2f> pPatrolWaypoints, const unsigned int pTextureID, const float pMovementSpeed = 2.0f, const AI_States& pState = AI_States::Idle); // Creating AI entities with waypoints 
 
-	void update();
-	void manageStates();
-	void determineState();
-	void chase();
-	void flee();
-	void patrol();
+	void update(); // Updates the AI entity's behaviour during runtime
+	void manageStates(); // AI entity's finite-state machine (FSM)
+	void determineState(); // Decision logic for the AI entity
+	void chase(); // Chase behaviour
+	void flee(); // Flee behaviour
+	void patrol(); // Patrol behaviour
 
-	const float calculateDistanceFromTarget() const; 
+	const float calculateDistanceFromTarget() const; // Calculates and gets distance from the AI entity's target
 
-	const Vector2f getCurrentPosition() const;
-	const Vector2f getCurrentVelocity() const;
-	const Vector2f getTargetPosition() const;
-	const float getMovementSpeed() const; 
-	const float getProximityRange() const;
-	const float getCurrentHealth() const;
-	const float getMaxHealth() const;
-	const bool getIsAlive() const; 
-	const std::string getCurrentState() const;
-	const unsigned int getTextureID() const;
+	const Vector2f getCurrentPosition() const; // Gets the AI entity's current x and y position
+	const Vector2f getCurrentVelocity() const; // Gets the AI entity's current x and y velocity 
+	const Vector2f getTargetPosition() const; // // Gets the AI entity's x and y target position
+	const float getMovementSpeed() const; // Gets the AI entity's current movement speed
+	const float getProximityRange() const;  // Gets the entity's AI proximity detecton range 
+	const float getCurrentHealth() const; // Gets the AI entity's current health
+	const float getMaxHealth() const; // Gets the AI entity's maximum health
+	const bool getIsAlive() const; // Gets if the AI entity is alive
+	const std::string getCurrentState() const; // Gets the AI entity's current state 
+	const unsigned int getTextureID() const; // Gets the AI entity's textureID
 
-	void setCurrentState(const AI_States& pState); 
-	void setCurrentPosition(const Vector2f& pPosition);
-	void setTarget(const Vector2f& pTargetPosition);
-	void setVelocity(const Vector2f& pVelocity);
-	void setMovementSpeed(const float pMovementSpeed); 
-	void setProximityRange(const float pProximityRange);
-	void setCurrentHealth(const float pCurrentHealth);
-	void setMaxHealth(const float pMaxHealth);
-	void setIsAlive(const bool pIsAlive); 
-	void setTextureID(const unsigned int pTextureID); 
+	void setCurrentState(const AI_States& pState); // Sets the AI entity's current movement speed
+	void setCurrentPosition(const Vector2f& pPosition); // Sets the AI entity's current x and y position
+	void setTarget(const Vector2f& pTargetPosition); // Sets the AI entity's current x and y target position
+	void setVelocity(const Vector2f& pVelocity); // Sets the AI entity's current x and y velocity
+	void setMovementSpeed(const float pMovementSpeed);  // Sets the AI entity's current movement speed
+	void setProximityRange(const float pProximityRange); // Sets the AI entity's proximity detection range
+	void setCurrentHealth(const float pCurrentHealth);  // Sets the AI entity's current health
+	void setMaxHealth(const float pMaxHealth);  // Sets the AI entity's maximum health
+	void setIsAlive(const bool pIsAlive); // Sets if the AI entity us alive
+	void setTextureID(const unsigned int pTextureID); // Sets the AI entity's textureID
 };
 
 
@@ -96,21 +96,21 @@ private:
 
 
 public:
-	MyEngineSystem(); 
-	~MyEngineSystem(); 
+	MyEngineSystem(); // Constructor
+	~MyEngineSystem(); // Deconstructor
 
-	void addTextures(std::vector<std::string>& pTextures, std::shared_ptr<GraphicsEngine> pGFX);
-	void displayCachedTextures(); 
-	void destroyAITextures();
+	void addTextures(std::vector<std::string>& pTextures, std::shared_ptr<GraphicsEngine> pGFX); // Creates textures from image files located in the build directory
+	void displayCachedTexturesInformation(); // Displays the information for the cached textures in the console
+	void destroyAITextures(); // Destroys the cachd AI textures to prevent memory leaks
 
 	void createGameAI(const unsigned int pNumberOfAI, const std::vector<Vector2f>& pStartPositions, const Vector2f& pTarget); // Creating AI entities without waypoints 
 	void createGameAI(const unsigned int pNumberOfAI, const std::vector<Vector2f>& pStartPositions, const Vector2f& pTarget, const std::vector<Vector2f> pWaypoints, const unsigned int pTextureID); // Creating AI entities with waypoints
 
 
-	void updateGameAI(std::shared_ptr<GraphicsEngine> pGFX, Vector2f& pTargetPosition);
-	void getGameAIInformation();
-	void destroyGameAI();
-	void renderGameAI(std::shared_ptr<GraphicsEngine> pGFX);
+	void updateGameAI(std::shared_ptr<GraphicsEngine> pGFX, Vector2f& pTargetPosition); // Updates each game AI entity during runtime
+	void getGameAIInformation(); // Displays the information of each game AI entity in the console
+	void destroyGameAI(); // Destroys each game AI entity to prevent memory leaks
+	void renderGameAI(std::shared_ptr<GraphicsEngine> pGFX); // Renders each game AI entity on screen using the graphics system
 };
 
 
