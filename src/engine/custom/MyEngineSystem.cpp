@@ -413,10 +413,8 @@ void MyEngineSystem::destroyAITextures()
 		return; 
 	}
 
-	for (std::string& filepath : _aiSurfaceFileNames)
-	{
-		_aiSurfaceFileNames.pop_back(); // Removes the file name from the list of texture file names 
-	}
+	_aiTextures.erase(_aiTextures.begin(), _aiTextures.end()); // Clears the _aiTextures vector
+	_aiSurfaceFileNames.erase(_aiSurfaceFileNames.begin(), _aiSurfaceFileNames.end()); // Clears the _aiSurfaceFileNames vector
 
 	printf("\nSUCCESS:: AI TEXTURES DELETED"); 
 }
@@ -458,7 +456,7 @@ void MyEngineSystem::createGameAI(const unsigned int pNumberOfAI = 1, const std:
 }
 
 
-void MyEngineSystem::createGameAI(const unsigned int pNumberOfAI, const std::vector<Vector2f>& pStartPositions, const Vector2f& pTarget, const std::vector<Vector2f> pWaypoints, const unsigned int pTextureID)
+void MyEngineSystem::createGameAI(const unsigned int pNumberOfAI, const std::vector<Vector2f>& pStartPositions, const Vector2f& pTarget, const std::vector<Vector2f> pWaypoints, const unsigned int pTextureID, const float pMovementSpeed, const AI_States& pState)
 {
 	if (pNumberOfAI < 1) // Checks if a valid number of game AI are to be created
 	{
@@ -484,7 +482,7 @@ void MyEngineSystem::createGameAI(const unsigned int pNumberOfAI, const std::vec
 
 	for (unsigned int i = 0; i < pNumberOfAI; i++)
 	{
-		AI* aiEntity = new (std::nothrow) AI(pStartPositions[i], pTarget, pWaypoints, pTextureID); // Creates new game AI entity
+		AI* aiEntity = new (std::nothrow) AI(pStartPositions[i], pTarget, pWaypoints, pTextureID, pMovementSpeed, pState); // Creates new game AI entity
 
 		if (aiEntity != nullptr) // Checks if the new Game AI entity is null
 		{
@@ -502,7 +500,7 @@ void MyEngineSystem::createGameAI(const unsigned int pNumberOfAI, const std::vec
 /// Updates AI inside the game loop, updating their current target and behaviours if needed
 /// </summary>
 /// <param name="pGFX"></param>
-void MyEngineSystem::updateGameAI(std::shared_ptr<GraphicsEngine> pGFX, Vector2f& pTargetPosition)
+void MyEngineSystem::updateGameAI(Vector2f& pTargetPosition)
 {
 	if (!_updateGameAI) // Checks if the game AI are not being updated
 	{
@@ -534,7 +532,7 @@ void MyEngineSystem::updateGameAI(std::shared_ptr<GraphicsEngine> pGFX, Vector2f
 /// <summary>
 /// Prints the information of each game AI entity to the console 
 /// </summary>
-void MyEngineSystem::getGameAIInformation()
+void MyEngineSystem::displayGameAIInformation()
 {
 	if (_aiEntities.empty()) // Checks if no game AI exist
 	{
@@ -589,6 +587,8 @@ void MyEngineSystem::destroyGameAI()
 			printf("\ERROR:: AI ENTITY NULL\n");
 		}
 	}
+
+	_aiEntities.erase(_aiEntities.begin(), _aiEntities.end()); // Clears the _aiEntities vector
 }
 
 /// <summary>

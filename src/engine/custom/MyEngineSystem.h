@@ -104,11 +104,10 @@ public:
 	void destroyAITextures(); // Destroys the cachd AI textures to prevent memory leaks
 
 	void createGameAI(const unsigned int pNumberOfAI, const std::vector<Vector2f>& pStartPositions, const Vector2f& pTarget); // Creating AI entities without waypoints 
-	void createGameAI(const unsigned int pNumberOfAI, const std::vector<Vector2f>& pStartPositions, const Vector2f& pTarget, const std::vector<Vector2f> pWaypoints, const unsigned int pTextureID); // Creating AI entities with waypoints
+	void createGameAI(const unsigned int pNumberOfAI, const std::vector<Vector2f>& pStartPositions, const Vector2f& pTarget, const std::vector<Vector2f> pWaypoints, const unsigned int pTextureID, const float pSpeed = 2.0f, const AI_States& pState = AI_States::Idle); // Creating AI entities with waypoints
 
-
-	void updateGameAI(std::shared_ptr<GraphicsEngine> pGFX, Vector2f& pTargetPosition); // Updates each game AI entity during runtime
-	void getGameAIInformation(); // Displays the information of each game AI entity in the console
+	void updateGameAI(Vector2f& pTargetPosition); // Updates each game AI entity during runtime
+	void displayGameAIInformation(); // Displays the information of each game AI entity in the console
 	void destroyGameAI(); // Destroys each game AI entity to prevent memory leaks
 	void renderGameAI(std::shared_ptr<GraphicsEngine> pGFX); // Renders each game AI entity on screen using the graphics system
 };

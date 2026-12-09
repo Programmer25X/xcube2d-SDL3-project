@@ -30,7 +30,8 @@ MyGame::MyGame() : AbstractGame(), score(0), lives(3), numKeys(5), gameWon(false
 	mySystem->createGameAI(2, aiPosition1, Vector2f(box.x, box.y), aiWaypoints1, 1);
 	mySystem->createGameAI(1, aiPosition2, Vector2f(box.x, box.y), aiWaypoints2, 0);
 
-	mySystem->getGameAIInformation(); 
+	mySystem->displayGameAIInformation(); 
+
 }
 
 MyGame::~MyGame() {
@@ -76,7 +77,7 @@ void MyGame::update() {
 		gameWon = true;
 	}
 
-	mySystem->updateGameAI(gfx, Vector2f(box.x, box.y));
+	mySystem->updateGameAI(Vector2f(box.x, box.y));
 
 }
 
