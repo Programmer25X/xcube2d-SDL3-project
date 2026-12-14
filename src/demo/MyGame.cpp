@@ -15,20 +15,18 @@ MyGame::MyGame() : AbstractGame(), score(0), lives(3), numKeys(5), gameWon(false
 
 	std::vector<Vector2f> aiPosition1 = { Vector2f(200, 50), Vector2f(700, 100)};
 	std::vector<Vector2f> aiPosition2 = { Vector2f(100, 50) };
+
 	std::vector<Vector2f> aiWaypoints1 = { Vector2f(500, 50), Vector2f(500, 300), Vector2f(400, 300), Vector2f(400, 50) };
 	std::vector<Vector2f> aiWaypoints2 = { Vector2f(600, 100), Vector2f(600, 500), Vector2f(300, 500), Vector2f(300, 100)};
 
 	std::vector<std::string> aiTextures = { {"res/images/Smile.png" },{ "res/images/Smile-Red.png" } };
 	std::vector<std::string> aiTextures2 = { { "res/images/Smile.png" }} ;
 
-
 	mySystem->addTextures(aiTextures, gfx);
 	mySystem->addTextures(aiTextures2, gfx);
 
-	mySystem->displayCachedTexturesInformation(); 
-
-	mySystem->createGameAI(2, aiPosition1, Vector2f(box.x, box.y), aiWaypoints1, 1);
-	mySystem->createGameAI(1, aiPosition2, Vector2f(box.x, box.y), aiWaypoints2, 0);
+	mySystem->createGameAI(2, aiPosition1, Vector2f(box.x, box.y), aiWaypoints1, 1, 32.0f);
+	mySystem->createGameAI(1, aiPosition2, Vector2f(box.x, box.y), aiWaypoints2, 0, 32.0f);
 
 	mySystem->displayGameAIInformation(); 
 
@@ -91,6 +89,7 @@ void MyGame::render() {
 		    gfx->drawCircle(key->pos, 5);
 
 	mySystem->renderGameAI(gfx);
+	mySystem->renderAIHealthBars(gfx); 
 
 }
 

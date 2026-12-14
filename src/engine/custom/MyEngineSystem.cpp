@@ -8,29 +8,22 @@
 
 AI::AI()
 {
+
 }
 
-AI::AI(const Vector2f& pPosition, const Vector2f& pTarget, const float pMovementSpeed, const AI_States& pState)
-{
-	_isAlive = true;
-	_currentHealth = _maxHealth;
-	_currentPosition = pPosition;
-	_targetPosition = pTarget; 
-	_movementSpeed = std::abs(pMovementSpeed); // The absolute value prevents speed from being negative, as speed is a scalar quantity. 
-	_currentState = pState;
-}
-
-AI::AI(const Vector2f& pPosition, const Vector2f& pTarget, const std::vector<Vector2f> pPatrolWaypoints, const unsigned int pTextureID, const float pMovementSpeed, const AI_States& pState)
+AI::AI(const Vector2f& pPosition, const Vector2f& pTarget, const std::vector<Vector2f> pPatrolWaypoints, const unsigned int pTextureID, const float pSpriteSize, const float pMovementSpeed, const AI_States& pState)
 {
 	_isAlive = true;
 	_currentHealth = _maxHealth;
 	_currentPosition = pPosition;
 	_targetPosition = pTarget;
-	for (Vector2f waypoint : pPatrolWaypoints) { _waypoints.push(waypoint); }
+	for (const Vector2f& waypoint : pPatrolWaypoints) { _waypoints.push(waypoint); } // Adding each waypoint to the queue
 	_movementSpeed = std::abs(pMovementSpeed); // The absolute value prevents speed from being negative, as speed is a scalar quantity. 
 	_currentState = pState;
 	_textureID = pTextureID;
+	_spriteSize = pSpriteSize; 
 }
+
 /// <summary>
 /// Updates the AI entity's behaviour during runtime
 /// </summary>
@@ -62,17 +55,20 @@ void AI::determineState()
 {
 	if (!_isAlive) return; 
 
-	if (calculateDistanceFromTarget() <= _proximityRange && _currentHealth > _maxHealth * 0.25f)
-	{	_currentState = AI_States::Chase;
-		return;
-	}
-
-	if (calculateDistanceFromTarget() <= _proximityRange && _currentHealth <= _maxHealth * 0.25f)
+	if (calculateDistanceFromPlayer() <= _proximityRange)
 	{
-		_currentState = AI_States::Flee;
-		return;
+		if (_currentHealth > _maxHealth * 0.25f)
+		{
+			_currentState = AI_States::Chase;
+			return;
+		}
+		else if (_currentHealth <= _maxHealth * 0.25f)
+		{
+			_currentState = AI_States::Flee;
+			return;
+		}
 	}
-
+	
 	if (_currentState == AI_States::Idle)
 	{
 		_currentState = AI_States::Patrol;
@@ -109,10 +105,10 @@ void AI::patrol()
 }
 
 /// <summary>
-/// Calculates and gets distance from the AI entity's target. This is calculated by using Pythagoras' Theorem
+/// Calculates and the gets distance from the player character, and this is calculated by using Pythagoras' Theorem
 /// </summary>
 /// <returns></returns>
-const float AI::calculateDistanceFromTarget() const
+const float AI::calculateDistanceFromPlayer() const
 {
 	// Using Pythagoras to calculate the distance between game AI entity and target
 	float dx = _targetPosition.x - _currentPosition.x;
@@ -122,7 +118,7 @@ const float AI::calculateDistanceFromTarget() const
 }
 
 /// <summary>
-/// Allows the AI entity to chase their current target
+/// Allows the AI entity to chase the player character
 /// </summary>
 void AI::chase()
 {
@@ -133,7 +129,7 @@ void AI::chase()
 }
 
 /// <summary>
-/// /// Allows the AI entity to flee from their current target
+/// /// Allows the AI entity to flee from the player character
 /// </summary>
 void AI::flee()
 {
@@ -198,7 +194,9 @@ const bool AI::getIsAlive() const { return _isAlive; }
 /// Gets the AI entity's textureID
 /// </summary>
 /// <returns></returns>
-const unsigned int AI::getTextureID() const { return _textureID; } 
+const unsigned int AI::getTextureID() const { return _textureID; }
+const float AI::getSpriteSize() const { return _spriteSize; }
+
 
 /// <summary>
 /// Gets the AI entity's current state
@@ -280,6 +278,8 @@ void AI::setIsAlive(const bool pIsAlive) { _isAlive = pIsAlive; }
 /// </summary>
 /// <param name="pTextureID"></param>
 void AI::setTextureID(const unsigned int pTextureID) { _textureID = pTextureID; }
+
+void AI::setSpriteSize(const float pSpriteSize) { _spriteSize = std::abs(pSpriteSize); }
 
 
 
@@ -390,7 +390,7 @@ void MyEngineSystem::destroyAITextures()
 {
 	if (_aiTextures.empty()) // Checks if no game AI texture files are listed
 	{
-		printf("\ERROR:: GAME AI TEXTURES CANNOT BE DELETED AS THE VECTOR OF TEXTURES EMPTY\n");
+		printf("\nERROR:: GAME AI TEXTURES CANNOT BE DELETED AS THE VECTOR OF TEXTURES EMPTY\n");
 		return; 
 	}
 
@@ -403,60 +403,24 @@ void MyEngineSystem::destroyAITextures()
 		}
 		else
 		{
-			printf("ERROR:: AI TEXTURE NULL\n");
+			printf("\nERROR:: AI TEXTURE NULL\n");
 		}
 	}
 
 	if (_aiSurfaceFileNames.empty()) // Checks if no game AI textures exists 
 	{
-		printf("\ERROR:: GAME AI TEXTURES CANNOT BE LISTED AS THE VECTOR OF TEXTURES EMPTY\n");
+		printf("\nERROR:: GAME AI TEXTURES CANNOT BE LISTED AS THE VECTOR OF TEXTURES EMPTY\n");
 		return; 
 	}
 
 	_aiTextures.erase(_aiTextures.begin(), _aiTextures.end()); // Clears the _aiTextures vector
 	_aiSurfaceFileNames.erase(_aiSurfaceFileNames.begin(), _aiSurfaceFileNames.end()); // Clears the _aiSurfaceFileNames vector
 
-	printf("\nSUCCESS:: AI TEXTURES DELETED"); 
-}
-
-/// <summary>
-/// Creates the specified number of AI entities
-/// </summary>
-/// <param name="pNumberOfAI"</param> 
-/// <param name="pStartPositions"></param>
-void MyEngineSystem::createGameAI(const unsigned int pNumberOfAI = 1, const std::vector<Vector2f>& pStartPositions = {}, const Vector2f& pTarget = {})
-{
-	if (pNumberOfAI < 1) // Checks if a valid number of game AI are to be created
-	{
-		printf("\ERROR:: NUMBER OF AI TO BE CREATED IS LESS THAN OR EQUAL TO 0");
-		printf("\nERROR:: AI ENTITY CREATED UNSUCCESSFULLY\n");
-		return;
-	}
-	else if (pNumberOfAI != std::size(pStartPositions)) // Checks if each game AI has a set start position 
-	{
-		printf("\ERROR:: NUMBER OF AI TO BE CREATED AND THE NUMBER OF POSITIONS PROVIDED ARE NOT EQUAL");
-		printf("\nERROR:: AI ENTITY CREATED UNSUCCESSFULLY\n");
-		return;
-	}
-
-	for (unsigned int i = 0; i < pNumberOfAI; i++)
-	{
-		AI* aiEntity = new (std::nothrow) AI(pStartPositions[i], pTarget);  // Creates new game AI entity 
-
-		if (aiEntity != nullptr) // Checks if the new Game AI entity is null
-		{
-			_aiEntities.push_back(aiEntity); // Adds the new game AI to the vector of existing game AIs
-			printf("\nSUCCESS:: AI ENTITY CREATED");
-		}
-		else
-		{
-			printf("\nERROR:: AI ENTITY CREATED UNSUCCESSFULLY\n");
-		}
-	}
+	printf("\nSUCCESS:: AI TEXTURES DELETED\n\n"); 
 }
 
 
-void MyEngineSystem::createGameAI(const unsigned int pNumberOfAI, const std::vector<Vector2f>& pStartPositions, const Vector2f& pTarget, const std::vector<Vector2f> pWaypoints, const unsigned int pTextureID, const float pMovementSpeed, const AI_States& pState)
+void MyEngineSystem::createGameAI(const unsigned int pNumberOfAI, const std::vector<Vector2f>& pStartPositions, const Vector2f& pTarget, const std::vector<Vector2f> pWaypoints, const unsigned int pTextureID, const float pSpriteSize, const float pMovementSpeed, const AI_States& pState)
 {
 	if (pNumberOfAI < 1) // Checks if a valid number of game AI are to be created
 	{
@@ -482,7 +446,7 @@ void MyEngineSystem::createGameAI(const unsigned int pNumberOfAI, const std::vec
 
 	for (unsigned int i = 0; i < pNumberOfAI; i++)
 	{
-		AI* aiEntity = new (std::nothrow) AI(pStartPositions[i], pTarget, pWaypoints, pTextureID, pMovementSpeed, pState); // Creates new game AI entity
+		AI* aiEntity = new (std::nothrow) AI(pStartPositions[i], pTarget, pWaypoints, pTextureID, pSpriteSize, pMovementSpeed, pState); // Creates new game AI entity
 
 		if (aiEntity != nullptr) // Checks if the new Game AI entity is null
 		{
@@ -559,7 +523,7 @@ void MyEngineSystem::displayGameAIInformation()
 		}
 		else
 		{
-			printf("\WARNING:: AI ENTITY NULL\n");
+			printf("\nWARNING:: AI ENTITY NULL\n");
 		}
 	}
 }
@@ -571,7 +535,7 @@ void MyEngineSystem::destroyGameAI()
 {
 	if (_aiEntities.empty()) // // Checks if no game AI exist
 	{
-		printf("\nERROR:: GAME AI CANNOT BE DELETED AS THE VECTOR OF AI ENTITIES EMPTY");
+		printf("\nERROR:: GAME AI CANNOT BE DELETED AS THE VECTOR OF AI ENTITIES EMPTY\n");
 		return;
 	}
 
@@ -584,11 +548,15 @@ void MyEngineSystem::destroyGameAI()
 		}
 		else
 		{
-			printf("\ERROR:: AI ENTITY NULL\n");
+			printf("\nERROR:: AI ENTITY NULL\n");
 		}
 	}
 
 	_aiEntities.erase(_aiEntities.begin(), _aiEntities.end()); // Clears the _aiEntities vector
+
+	printf("\nSUCCESS:: AI ENTITIES DELETED\n");
+
+
 }
 
 /// <summary>
@@ -601,7 +569,7 @@ void MyEngineSystem::renderGameAI(std::shared_ptr<GraphicsEngine> pGFX)
 
 	if (_aiTextures.empty()) // Checks if no game AI textures exist
 	{
-		printf("\ERROR:: NO TEXTURES CACHED\n");
+		printf("\nERROR:: NO TEXTURES CACHED\n");
 		return; 
 	}
 
@@ -613,9 +581,8 @@ void MyEngineSystem::renderGameAI(std::shared_ptr<GraphicsEngine> pGFX)
 			{
 				if (aiEntity->getIsAlive())  // Checks if the game AI entity is active/alive
 				{
-					SDL_Rect* rect = nullptr;
 					SDL_Texture* textureToLoad = nullptr;
-					rect = new  (std::nothrow) SDL_Rect({ (int)aiEntity->getCurrentPosition().x, (int)aiEntity->getCurrentPosition().y, (int)32.0f, (int)32.0f });
+					SDL_Rect rect = {(int)aiEntity->getCurrentPosition().x, (int)aiEntity->getCurrentPosition().y, (int)32.0f, (int)32.0f };
 
 					if (_aiTextures.at(aiEntity->getTextureID() < std::size(_aiTextures)))  // Checks if textureID exists
 					{
@@ -623,29 +590,61 @@ void MyEngineSystem::renderGameAI(std::shared_ptr<GraphicsEngine> pGFX)
 					}
 					if (textureToLoad != nullptr)  // Checks if the loaded texture is null
 					{
-						pGFX->drawTexture(textureToLoad, rect, SDL_FLIP_NONE);  // Draws the game AI's assigned texture 
+						pGFX->drawTexture(textureToLoad, &rect, SDL_FLIP_NONE);  // Draws the game AI's assigned texture 
 					}
 					else
 					{
-						printf("\WARNING:: TEXTURE TO LOAD IS NULL\n");
+						printf("\nWARNING:: TEXTURE TO LOAD IS NULL\n");
 					}
 
-					if (rect != nullptr)
-					{
-						delete rect;
-						rect = nullptr;
-					}
 				}
 			}
 			else
 			{
-				printf("\WARNING:: AI ENTITY NULL\n");
+				printf("\nWARNING:: AI ENTITY NULL\n");
 			}
 		}
 	}
 	else
 	{
-		printf("\ERROR:: GRAPHICS ENGINE NULL\n");
+		printf("\nERROR:: GRAPHICS ENGINE NULL\n");
+	}
+}
+
+void MyEngineSystem::renderAIHealthBars(std::shared_ptr<GraphicsEngine> pGFX)
+{
+	if (!_updateGameAI) return;
+
+	if (pGFX == nullptr)
+	{
+		printf("\nERROR:: GRAPHICS ENGINE NULL\n");
+		return;
+	}
+
+	for (AI* aiEntity : _aiEntities)
+	{
+		if (aiEntity != nullptr)
+		{
+			if (aiEntity->getIsAlive())
+			{
+				SDL_Rect hpBar({ 0, 0, 0, 0 });
+				SDL_Color hpBarColour = { 0, 255, 0, 0 };
+				hpBar.w = aiEntity->getSpriteSize() * aiEntity->getCurrentHealth() / 100.0f;
+				hpBar.x = aiEntity->getCurrentPosition().x;
+				hpBar.y = aiEntity->getCurrentPosition().y - 10.0f;
+
+				if (aiEntity->getCurrentHealth() > aiEntity->getMaxHealth() * 0.5f) hpBarColour = { 0, 255, 0, 255 }; // Green
+				else if (aiEntity->getCurrentHealth() <= aiEntity->getMaxHealth() * 0.5f && aiEntity->getCurrentHealth() > aiEntity->getMaxHealth() * 0.25f) hpBarColour = { 255, 255, 0, 255 }; // Amber/Yellow
+				else hpBarColour = { 255, 0, 0, 255 }; // Red
+
+				pGFX->drawRect(&hpBar, hpBarColour);
+			}
+		}
+		else
+		{
+			printf("\nWARNING:: AI ENTITY NULL\n");
+		}
+
 	}
 }
 
