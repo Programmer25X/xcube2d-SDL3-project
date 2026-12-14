@@ -648,4 +648,39 @@ void MyEngineSystem::renderAIHealthBars(std::shared_ptr<GraphicsEngine> pGFX)
 	}
 }
 
+void MyEngineSystem::detectGameAIDamageCollisons(std::vector<Vector2f>& pDamageObjectPositions)
+{
+	if (pDamageObjectPositions.empty())
+	{
+		printf("\nWARNING:: VECTOR OF DAMAGE OBJECTS IS EMPTY\n");
+		return; 
+	}
+
+	for (AI* aiEntity : _aiEntities)
+	{
+		if (aiEntity != nullptr)
+		{
+			if (aiEntity->getIsAlive())
+			{
+				const SDL_FRect AI_RECT = { aiEntity->getCurrentPosition().x, aiEntity->getCurrentPosition().y, aiEntity->getSpriteSize(), aiEntity->getSpriteSize() };
+				 
+				for (const Vector2f& DAMAGE_OBJECT : pDamageObjectPositions)
+				{
+					const SDL_FRect DAMAGE_OBJECT_RECT = { DAMAGE_OBJECT.x, DAMAGE_OBJECT.y, 32.0f, 32.0f };
+
+					if (SDL_HasRectIntersectionFloat(&AI_RECT, &DAMAGE_OBJECT_RECT))
+					{
+						aiEntity->setCurrentHealth(aiEntity->getCurrentHealth() - 2.0f);
+
+						if (aiEntity->getCurrentHealth() <= 0.0f)
+						{
+							aiEntity->setIsAlive(false); 
+						}
+					}
+				}
+			}
+		}
+	}
+}
+
 

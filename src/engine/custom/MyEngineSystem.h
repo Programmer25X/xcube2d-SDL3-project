@@ -114,6 +114,8 @@ public:
 	void destroyGameAI(); // Destroys each game AI entity to prevent memory leaks
 	void renderGameAI(std::shared_ptr<GraphicsEngine> pGFX); // Renders each game AI entity on screen using the graphics system
 	void renderAIHealthBars(std::shared_ptr<GraphicsEngine> pGFX); // Renders each AI entity health bar on screen using the graphics system
+
+	void detectGameAIDamageCollisons(std::vector<Vector2f>& pDamageObjectPositions);
 };
 
 
