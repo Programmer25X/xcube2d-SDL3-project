@@ -26,8 +26,8 @@ MyGame::MyGame() : AbstractGame(), score(0), lives(3), numKeys(5), gameWon(false
 	mySystem->addTextures(aiTextures, gfx);
 	mySystem->addTextures(aiTextures2, gfx);
 
-	mySystem->createGameAI(2, aiPosition1, Vector2f(box.x, box.y), aiWaypoints1, 1, 32.0f);
-	mySystem->createGameAI(1, aiPosition2, Vector2f(box.x, box.y), aiWaypoints2, 0, 32.0f);
+	mySystem->createGameAI(2, aiPosition1, Vector2f(box.x, box.y), aiWaypoints1, 1, Vector2i(32, 32));
+	mySystem->createGameAI(1, aiPosition2, Vector2f(box.x, box.y), aiWaypoints2, 0);
 
 	mySystem->displayGameAIInformation(); 
 
@@ -36,6 +36,8 @@ MyGame::MyGame() : AbstractGame(), score(0), lives(3), numKeys(5), gameWon(false
 MyGame::~MyGame() {
 
 }
+
+
 
 void MyGame::handleKeyEvents() {
 	int speed = 3;
@@ -78,7 +80,7 @@ void MyGame::update() {
 
 	damageObjects = { Vector2f(box.x, box.y) };
 	mySystem->updateGameAI(Vector2f(box.x, box.y));
-	mySystem->detectGameAIDamageCollisons(damageObjects);
+	detectGameAIDamageCollisons(damageObjects);
 
 }
 
@@ -92,7 +94,6 @@ void MyGame::render() {
 		    gfx->drawCircle(key->pos, 5);
 
 	mySystem->renderGameAI(gfx);
-	mySystem->renderAIHealthBars(gfx); 
 
 }
 
@@ -103,4 +104,42 @@ void MyGame::renderUI() {
 
 	if (gameWon)
 		gfx->drawText("YOU WON", 250, 500);
+}
+
+
+
+void MyGame::detectGameAIDamageCollisons(std::vector<Vector2f>& pDamageObjectPositions)
+{
+	if (pDamageObjectPositions.empty())
+	{
+		printf("\nWARNING:: VECTOR OF DAMAGE OBJECTS IS EMPTY\n");
+		return;
+	}
+
+	for (AI* aiEntity : mySystem->getAIEntities())
+	{
+		if (aiEntity != nullptr)
+		{
+			if (aiEntity->getIsAlive())
+			{
+				const SDL_FRect AI_RECT = { aiEntity->getCurrentPosition().x, aiEntity->getCurrentPosition().y, aiEntity->getSpriteSize().x, aiEntity->getSpriteSize().y };
+
+				for (const Vector2f& DAMAGE_OBJECT : pDamageObjectPositions)
+				{
+					const SDL_FRect DAMAGE_OBJECT_RECT = { DAMAGE_OBJECT.x, DAMAGE_OBJECT.y, 32.0f, 32.0f };
+
+					if (SDL_HasRectIntersectionFloat(&AI_RECT, &DAMAGE_OBJECT_RECT))
+					{
+						aiEntity->setCurrentHealth(aiEntity->getCurrentHealth() - 2.0f);
+
+						if (aiEntity->getCurrentHealth() <= 0.0f)
+						{
+							aiEntity->setIsAlive(false);
+						}
+					}
+				}
+			}
+		}
+	}
+
 }

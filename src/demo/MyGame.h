@@ -26,9 +26,12 @@ class MyGame : public AbstractGame {
 		void update();
 		void render();
 		void renderUI();
+
 	public:
         MyGame();
 		~MyGame();
+
+	void detectGameAIDamageCollisons(std::vector<Vector2f>& pDamageObjectPositions); 
 };
 
 #endif

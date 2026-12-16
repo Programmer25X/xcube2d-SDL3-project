@@ -11,7 +11,7 @@ AI::AI()
 
 }
 
-AI::AI(const Vector2f& pPosition, const Vector2f& pTarget, const std::vector<Vector2f> pPatrolWaypoints, const unsigned int pTextureID, const float pSpriteSize, const float pMovementSpeed, const AI_States& pState)
+AI::AI(const Vector2f& pPosition, const Vector2f& pTarget, const std::vector<Vector2f>& pPatrolWaypoints, const unsigned int pTextureID, const Vector2i& pSpriteSize, const float pMovementSpeed, const AI_States& pState)
 {
 	_isAlive = true;
 	_currentHealth = _maxHealth;
@@ -55,27 +55,25 @@ void AI::determineState()
 {
 	if (!_isAlive) return; 
 
-	if (calculateDistanceFromPlayer() <= _proximityRange)
+	const float FLEE_OFFESET =  50.0f;
+	if (_currentState == AI_States::Flee && calculateDistanceFromPlayer() < _proximityRange + FLEE_OFFESET) return; 
+
+
+	if (calculateDistanceFromPlayer() < _proximityRange)
 	{
 		if (_currentHealth > _maxHealth * 0.25f)
 		{
 			_currentState = AI_States::Chase;
 			return;
 		}
-		else if (_currentHealth <= _maxHealth * 0.25f)
+		else
 		{
 			_currentState = AI_States::Flee;
 			return;
 		}
 	}
-	
-	if (_currentState == AI_States::Idle)
-	{
-		_currentState = AI_States::Patrol;
-		return;
-	}
 
-	_currentState = AI_States::Idle; return;
+	_currentState = AI_States::Patrol;
 }
 
 /// <summary>
@@ -195,7 +193,8 @@ const bool AI::getIsAlive() const { return _isAlive; }
 /// </summary>
 /// <returns></returns>
 const unsigned int AI::getTextureID() const { return _textureID; }
-const float AI::getSpriteSize() const { return _spriteSize; }
+
+const Vector2i AI::getSpriteSize() const { return _spriteSize; }
 
 
 /// <summary>
@@ -279,7 +278,7 @@ void AI::setIsAlive(const bool pIsAlive) { _isAlive = pIsAlive; }
 /// <param name="pTextureID"></param>
 void AI::setTextureID(const unsigned int pTextureID) { _textureID = pTextureID; }
 
-void AI::setSpriteSize(const float pSpriteSize) { _spriteSize = std::abs(pSpriteSize); }
+void AI::setSpriteSize(const Vector2i& pSpriteSize) { _spriteSize.x = std::abs(pSpriteSize.x); _spriteSize.y = std::abs(pSpriteSize.y); }
 
 
 
@@ -301,6 +300,12 @@ MyEngineSystem::~MyEngineSystem()
 	printf("DEBUG: MyEngineSystem::~MyEngineSystem() finished\n");
 }
 
+const std::vector<AI*> MyEngineSystem::getAIEntities() const { return _aiEntities; }
+
+const std::vector<SDL_Texture*> MyEngineSystem::getAITextures() const { return _aiTextures; }
+
+const std::vector<std::string> MyEngineSystem::getAISurfaceFileNames() const { return _aiSurfaceFileNames; }
+
 /// <summary>
 /// Adds and caches the textures needed for the game AI entities
 /// </summary>
@@ -308,57 +313,56 @@ MyEngineSystem::~MyEngineSystem()
 /// <param name="pGFX"></param>
 void MyEngineSystem::addTextures(std::vector<std::string>& pTextures, std::shared_ptr<GraphicsEngine> pGFX)
 {
-	if (pGFX != nullptr) // Checks if the graphics system esists 
+	if (pGFX == nullptr) // Checks if the graphics system esists 
 	{
-		for (unsigned int i = 0; i < std::size(pTextures); i++)
+		printf("\ERROR:: GRAPHICS ENGINE NULL\n");
+		return;
+	}
+
+	for (unsigned int i = 0; i < std::size(pTextures); i++)
+	{
+		bool addTexture = true;
+
+		if (!pTextures.at(i).empty()) // Checks the current texture to be cached exists
 		{
-			bool addTexture = true;
-
-			if (!pTextures.at(i).empty()) // Checks the current texture to be cached exists
+			for (const std::string& filepath : _aiSurfaceFileNames)
 			{
-				for (const std::string& filepath : _aiSurfaceFileNames)
+				if (filepath == pTextures.at(i)) // Checks if the texture to be cached has already been cached 
 				{
-					if (filepath == pTextures.at(i)) // Checks if the texture to be cached has already been cached 
-					{
-						printf("\nWARNING:: TEXTURE WITH FILE PATH \"%s\" ALREADY CACHED", filepath.c_str());
-						addTexture = false;
-					}
+					printf("\nWARNING:: TEXTURE WITH FILE PATH \"%s\" ALREADY CACHED", filepath.c_str());
+					addTexture = false;
 				}
+			}
 
-				if (addTexture) // If the texture has not been cached previously
+			if (addTexture) // If the texture has not been cached previously
+			{
+				std::string& fileName = pTextures.at(i); // A reference to the file path for the texture that is to be cached 
+				SDL_Texture* textureToAdd = nullptr;
+				SDL_Surface* textureSurface = IMG_Load(fileName.c_str()); // Creates the surface by loading the specified image file
+
+				if (textureSurface != nullptr) // Checks if the created surface is null
 				{
-					std::string& fileName = pTextures.at(i); // A reference to the file path for the texture that is to be cached 
-					SDL_Texture* textureToAdd = nullptr;
-					SDL_Surface* textureSurface = IMG_Load(fileName.c_str()); // Creates the surface by loading the specified image file
+					textureToAdd = pGFX->createTextureFromSurface(textureSurface); // Creates the new texture to be cached bu using the created surface
+					SDL_DestroySurface(textureSurface); // Destroys the SDL_Surface used to create the texture
+					textureSurface = nullptr;
 
-					if (textureSurface != nullptr) // Checks if the created surface is null
+					if (textureToAdd != nullptr) // Checks if the created texture is null
 					{
-						textureToAdd = pGFX->createTextureFromSurface(textureSurface); // Creates the new texture to be cached bu using the created surface
-						SDL_DestroySurface(textureSurface); // Destroys the SDL_Surface used to create the texture
-						textureSurface = nullptr; 
-
-						if (textureToAdd != nullptr) // Checks if the created texture is null
-						{
-							_aiTextures.push_back(textureToAdd); // Adds the new texture to the vector in which all the cached textures are stored
-							_aiSurfaceFileNames.push_back(pTextures.at(i)); // Adds the filepath to a vector containing all used filepaths
-						}
-						else
-						{
-							printf("ERROR:: TEXTURE TO ADD IS NULL - CHECK THE BUILD DIRECTORY\n");
-						}
+						_aiTextures.push_back(textureToAdd); // Adds the new texture to the vector in which all the cached textures are stored
+						_aiSurfaceFileNames.push_back(pTextures.at(i)); // Adds the filepath to a vector containing all used filepaths
 					}
 					else
 					{
-						printf("ERROR:: SURFACE NULL\n");
+						printf("ERROR:: TEXTURE TO ADD IS NULL - CHECK THE BUILD DIRECTORY\n");
 					}
-
 				}
+				else
+				{
+					printf("ERROR:: SURFACE NULL\n");
+				}
+
 			}
 		}
-	}
-	else
-	{
-		printf("\ERROR:: GRAPHICS ENGINE NULL\n");
 	}
 }
 
@@ -420,7 +424,7 @@ void MyEngineSystem::destroyAITextures()
 }
 
 
-void MyEngineSystem::createGameAI(const unsigned int pNumberOfAI, const std::vector<Vector2f>& pStartPositions, const Vector2f& pTarget, const std::vector<Vector2f> pWaypoints, const unsigned int pTextureID, const float pSpriteSize, const float pMovementSpeed, const AI_States& pState)
+void MyEngineSystem::createGameAI(const unsigned int pNumberOfAI, const std::vector<Vector2f>& pStartPositions, const Vector2f& pTarget, const std::vector<Vector2f> pWaypoints, const unsigned int pTextureID, const Vector2i& pSpriteSize, const float pMovementSpeed, const AI_States& pState)
 {
 	if (pNumberOfAI < 1) // Checks if a valid number of game AI are to be created
 	{
@@ -478,10 +482,10 @@ void MyEngineSystem::updateGameAI(Vector2f& pTargetPosition)
 	{
 		_updateGameAI = false;
 		printf("\nERROR:: GAME AI CANNOT BE UPDATED AS THE VECTOR OF AI ENTITIES IS EMPTY\n");
-		return; 
+		return;
 	}
 
-	if (!_updateGameAI) return; 
+	if (!_updateGameAI) return;
 
 	for (AI* aiEntity : _aiEntities)
 	{
@@ -492,6 +496,8 @@ void MyEngineSystem::updateGameAI(Vector2f& pTargetPosition)
 		}
 	}
 }
+
+
 
 /// <summary>
 /// Prints the information of each game AI entity to the console 
@@ -573,42 +579,43 @@ void MyEngineSystem::renderGameAI(std::shared_ptr<GraphicsEngine> pGFX)
 		return; 
 	}
 
-	if (pGFX != nullptr) // Checks if the graphics system esists 
-	{
-		for (AI* aiEntity : _aiEntities)
-		{
-			if (aiEntity != nullptr)  // Checks if the game AI entity is null
-			{
-				if (aiEntity->getIsAlive())  // Checks if the game AI entity is active/alive
-				{
-					SDL_Texture* textureToLoad = nullptr;
-					SDL_Rect rect = {(int)aiEntity->getCurrentPosition().x, (int)aiEntity->getCurrentPosition().y, (int)32.0f, (int)32.0f };
-
-					if (_aiTextures.at(aiEntity->getTextureID() < std::size(_aiTextures)))  // Checks if textureID exists
-					{
-						textureToLoad = _aiTextures.at(aiEntity->getTextureID()); // Assigns the texture to load 
-					}
-					if (textureToLoad != nullptr)  // Checks if the loaded texture is null
-					{
-						pGFX->drawTexture(textureToLoad, &rect, SDL_FLIP_NONE);  // Draws the game AI's assigned texture 
-					}
-					else
-					{
-						printf("\nWARNING:: TEXTURE TO LOAD IS NULL\n");
-					}
-
-				}
-			}
-			else
-			{
-				printf("\nWARNING:: AI ENTITY NULL\n");
-			}
-		}
-	}
-	else
+	if (pGFX == nullptr) // Checks if the graphics system esists 
 	{
 		printf("\nERROR:: GRAPHICS ENGINE NULL\n");
+		return; 
 	}
+
+	for (AI* aiEntity : _aiEntities)
+	{
+		if (aiEntity != nullptr)  // Checks if the game AI entity is null
+		{
+			if (aiEntity->getIsAlive())  // Checks if the game AI entity is active/alive
+			{
+				SDL_Texture* textureToLoad = nullptr;
+				const SDL_Rect RECT = { (int)aiEntity->getCurrentPosition().x, (int)aiEntity->getCurrentPosition().y, (int)aiEntity->getSpriteSize().x, (int)aiEntity->getSpriteSize().y };
+
+				if (_aiTextures.at(aiEntity->getTextureID() < std::size(_aiTextures)))  // Checks if textureID exists
+				{
+					textureToLoad = _aiTextures.at(aiEntity->getTextureID()); // Assigns the texture to load 
+				}
+				if (textureToLoad != nullptr)  // Checks if the loaded texture is null
+				{
+					pGFX->drawTexture(textureToLoad, &RECT, SDL_FLIP_NONE);  // Draws the game AI's assigned texture 
+				}
+				else
+				{
+					printf("\nWARNING:: TEXTURE TO LOAD IS NULL\n");
+				}
+
+			}
+		}
+		else
+		{
+			printf("\nWARNING:: AI ENTITY NULL\n");
+		}
+	}
+
+	renderAIHealthBars(pGFX); 
 }
 
 void MyEngineSystem::renderAIHealthBars(std::shared_ptr<GraphicsEngine> pGFX)
@@ -629,7 +636,7 @@ void MyEngineSystem::renderAIHealthBars(std::shared_ptr<GraphicsEngine> pGFX)
 			{
 				SDL_Rect hpBar({ 0, 0, 0, 0 });
 				SDL_Color hpBarColour = { 0, 255, 0, 0 };
-				hpBar.w = aiEntity->getSpriteSize() * aiEntity->getCurrentHealth() / 100.0f;
+				hpBar.w = aiEntity->getSpriteSize().x * aiEntity->getCurrentHealth() / 100.0f;
 				hpBar.x = aiEntity->getCurrentPosition().x;
 				hpBar.y = aiEntity->getCurrentPosition().y - 10.0f;
 
@@ -648,39 +655,5 @@ void MyEngineSystem::renderAIHealthBars(std::shared_ptr<GraphicsEngine> pGFX)
 	}
 }
 
-void MyEngineSystem::detectGameAIDamageCollisons(std::vector<Vector2f>& pDamageObjectPositions)
-{
-	if (pDamageObjectPositions.empty())
-	{
-		printf("\nWARNING:: VECTOR OF DAMAGE OBJECTS IS EMPTY\n");
-		return; 
-	}
-
-	for (AI* aiEntity : _aiEntities)
-	{
-		if (aiEntity != nullptr)
-		{
-			if (aiEntity->getIsAlive())
-			{
-				const SDL_FRect AI_RECT = { aiEntity->getCurrentPosition().x, aiEntity->getCurrentPosition().y, aiEntity->getSpriteSize(), aiEntity->getSpriteSize() };
-				 
-				for (const Vector2f& DAMAGE_OBJECT : pDamageObjectPositions)
-				{
-					const SDL_FRect DAMAGE_OBJECT_RECT = { DAMAGE_OBJECT.x, DAMAGE_OBJECT.y, 32.0f, 32.0f };
-
-					if (SDL_HasRectIntersectionFloat(&AI_RECT, &DAMAGE_OBJECT_RECT))
-					{
-						aiEntity->setCurrentHealth(aiEntity->getCurrentHealth() - 2.0f);
-
-						if (aiEntity->getCurrentHealth() <= 0.0f)
-						{
-							aiEntity->setIsAlive(false); 
-						}
-					}
-				}
-			}
-		}
-	}
-}
 
 
