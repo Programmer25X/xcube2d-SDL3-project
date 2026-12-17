@@ -3,11 +3,18 @@
 
 #include "../engine/AbstractGame.h"
 
-struct GameKey {
-	Point2 pos;
+struct SpaceRocks {
+	Point2 position;
 	bool isAlive;
+	unsigned int width = 16;
+	unsigned int height = 16;
 };
 
+
+class Projectile
+{
+
+};
 
 // ======================================================================================= //
 // ======================== Player Class for the GAME DEMO =============================== //
@@ -20,6 +27,8 @@ private:
 	Vector2i _spriteSize = {};
 	SDL_Texture* _texture = nullptr;
 	bool _isRendering = true;
+	bool _isAlive = true;
+	float _health = 100.0f; 
 
 public:
 	Player();
@@ -27,9 +36,14 @@ public:
 	~Player();
 
 	const Vector2f getCurrentPosition() const;
+	const Vector2i getSpriteSize() const;
+	const float getHealth() const; 
+	const float getIsAlive() const;
 
 	void setCurrentPositionX(const float pX);
 	void setCurrentPositionY(const float pY);
+	void setHealth(const float pAmount); 
+	void setIsAlive(const bool pIsAlive); 
 
 	void createTexture(const std::string& pFilePath, const std::shared_ptr<GFX> pGFX);
 	void render(const std::shared_ptr<GFX> pGFX);
@@ -42,19 +56,19 @@ public:
 
 class MyGame : public AbstractGame {
 	private:
-		Rect _collisonBox;
-		Vector2i velocity;
-		std::vector<std::shared_ptr<GameKey>> gameKeys;
+		Rect _colllisonBox;
+		Vector2i _velocity;
+		std::vector<std::shared_ptr<SpaceRocks>> _spaceRocks;
 
 		/* GAMEPLAY */
-		int score, numKeys, lives;
-		bool gameWon; 
+		int _score, _numberOfAsteroids, lives;
+		bool _isGameCompleted = false; 
+
 		std::vector<Vector2f> _damageObjects;
 		Player* _playerCharacter = nullptr;
 
 
-
-		void start(); 
+		void createGameObjects(); 
 		void renderBackground(); 
 
 		void handleKeyEvents();
@@ -62,10 +76,13 @@ class MyGame : public AbstractGame {
 		void render();
 		void renderUI();
 
+		void detectGameAIDamageCollisons(std::vector<Vector2f>& pDamageObjectPositions);
+		void renderSpaceRocks(const std::string& filePath); 
+
+
 	public:
         MyGame();
 		~MyGame();
 
-	void detectGameAIDamageCollisons(std::vector<Vector2f>& pDamageObjectPositions); 
 };
 #endif
