@@ -3,16 +3,46 @@
 
 #include "../engine/AbstractGame.h"
 
-#include <map> 
-
 struct GameKey {
 	Point2 pos;
 	bool isAlive;
 };
 
+
+// ======================================================================================= //
+// ======================== Player Class for the GAME DEMO =============================== //
+// ======================================================================================= //
+
+class Player
+{
+private:
+	Vector2f _currentPosition = {};
+	Vector2i _spriteSize = {};
+	SDL_Texture* _texture = nullptr;
+	bool _isRendering = true;
+
+public:
+	Player();
+	Player(const Vector2f& pStartPosition, const std::string& pfilePath, const std::shared_ptr<GFX> pGFX, const Vector2i& pSpriteSize = { 32, 32 });
+	~Player();
+
+	const Vector2f getCurrentPosition() const;
+
+	void setCurrentPositionX(const float pX);
+	void setCurrentPositionY(const float pY);
+
+	void createTexture(const std::string& pFilePath, const std::shared_ptr<GFX> pGFX);
+	void render(const std::shared_ptr<GFX> pGFX);
+};
+
+
+// ======================================================================================= //
+// ======================== MyGame Class for the GAME DEMO =============================== //
+// ======================================================================================= //
+
 class MyGame : public AbstractGame {
 	private:
-		Rect box;
+		Rect _collisonBox;
 		Vector2i velocity;
 		std::vector<std::shared_ptr<GameKey>> gameKeys;
 
@@ -20,6 +50,8 @@ class MyGame : public AbstractGame {
 		int score, numKeys, lives;
 		bool gameWon; 
 		std::vector<Vector2f> _damageObjects;
+		Player* _playerCharacter = nullptr;
+
 
 
 		void start(); 
@@ -36,18 +68,4 @@ class MyGame : public AbstractGame {
 
 	void detectGameAIDamageCollisons(std::vector<Vector2f>& pDamageObjectPositions); 
 };
-
-class Player
-{
-
-private:
-	Vector2f _currentPosition = {};
-	SDL_Texture* _texture = nullptr;
-
-public:
-	Player();
-	Player(Vector2f& pStartPosition, std::string& pfilePath); 
-	~Player(); 
-};
-
 #endif
