@@ -19,12 +19,12 @@ MyGame::MyGame() : AbstractGame(), score(0), lives(3), numKeys(5), gameWon(false
 	std::vector<Vector2f> aiWaypoints1 = { Vector2f(500, 50), Vector2f(500, 300), Vector2f(400, 300), Vector2f(400, 50) };
 	std::vector<Vector2f> aiWaypoints2 = { Vector2f(600, 100), Vector2f(600, 500), Vector2f(300, 500), Vector2f(300, 100)};
 
-	std::vector<std::string> aiTextures = {"res/images/Smile.png"};
+	std::vector<std::string> aiTextures = { { "res/images/Smile.png" },{ "res/images/Smile-Red.png" } };
 
 	mySystem->addTextures(aiTextures, gfx);
 
-	mySystem->createGameAI(2, aiPosition1, Vector2f(box.x, box.y), aiWaypoints1, 0, Vector2i(32, 10));
-	mySystem->createGameAI(1, aiPosition2, Vector2f(box.x, box.y), aiWaypoints2, 0, Vector2i(32, 10));
+	mySystem->createGameAI(2, aiPosition1, Vector2f(box.x, box.y), aiWaypoints1, 0, Vector2i(32, 32));
+	mySystem->createGameAI(1, aiPosition2, Vector2f(box.x, box.y), aiWaypoints2, 0);
 
 	mySystem->displayGameAIInformation(); 
 }
@@ -36,7 +36,7 @@ MyGame::~MyGame() {
 
 void MyGame::renderBackground()
 {
-	std::string FILE_PATH = "res/images/backgroundSpace_01.1.png";
+	const std::string FILE_PATH = "res/images/backgroundSpace_01.1.png";
 	SDL_Texture* backgroundTexture = nullptr;
 	SDL_Surface* textureSurface = nullptr;
 	

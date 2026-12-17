@@ -300,7 +300,7 @@ MyEngineSystem::~MyEngineSystem()
 	printf("DEBUG: MyEngineSystem::~MyEngineSystem() finished\n");
 }
 
-const std::vector<AI*> MyEngineSystem::getAIEntities() const { return _aiEntities; }
+const std::vector<AI*> MyEngineSystem::getAIEntities() { return _aiEntities; }
 
 const std::vector<SDL_Texture*> MyEngineSystem::getAITextures() const { return _aiTextures; }
 
@@ -594,7 +594,7 @@ void MyEngineSystem::renderGameAI(std::shared_ptr<GraphicsEngine> pGFX)
 				SDL_Texture* textureToLoad = nullptr;
 				const SDL_Rect RECT = { (int)aiEntity->getCurrentPosition().x, (int)aiEntity->getCurrentPosition().y, (int)aiEntity->getSpriteSize().x, (int)aiEntity->getSpriteSize().y };
 
-				if (_aiTextures.at(aiEntity->getTextureID() < std::size(_aiTextures)))  // Checks if textureID exists
+				if (aiEntity->getTextureID() < std::size(_aiTextures))  // Checks if textureID exists
 				{
 					textureToLoad = _aiTextures.at(aiEntity->getTextureID()); // Assigns the texture to load 
 				}

@@ -103,7 +103,7 @@ public:
 	MyEngineSystem(); // Constructor
 	~MyEngineSystem(); // Deconstructor
 
-	const std::vector<AI*> getAIEntities() const;
+	const std::vector<AI*> getAIEntities();
 	const std::vector<SDL_Texture*> getAITextures() const;
 	const std::vector<std::string> getAISurfaceFileNames() const; 
 
