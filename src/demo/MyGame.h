@@ -10,43 +10,66 @@ struct SpaceRocks {
 	unsigned int height = 16;
 };
 
+// ======================================================================================= //
+// ======================== GameObject Class for the GAME DEMO =========================== //
+// ======================================================================================= //
 
-class Projectile
+class GameObject
 {
+protected:
+	Vector2f _currentPosition = {};
+	Vector2i _spriteSize = {};
+	SDL_Texture* _texture = nullptr;
+	bool _isRendering = true;
 
+public:
+	const Vector2f getCurrentPosition() const;
+	const Vector2i getSpriteSize() const;
+
+	void setCurrentPositionX(const float pX);
+	void setCurrentPositionY(const float pY);
+
+	void createTexture(const std::string& pFilePath, const std::shared_ptr<GFX> pGFX);
+	void render(const std::shared_ptr<GFX> pGFX);
+};
+
+// ======================================================================================= //
+// ======================== Reticle Class for the GAME DEMO ============================== //
+// ======================================================================================= //
+
+class Reticle : public GameObject
+{
+public:
+	Reticle(const Vector2f& pStartPosition, const std::string& pfilePath, const std::shared_ptr<GFX> pGFX, const Vector2i& pSpriteSize);
+	~Reticle(); 
 };
 
 // ======================================================================================= //
 // ======================== Player Class for the GAME DEMO =============================== //
 // ======================================================================================= //
 
-class Player
+class Player : public GameObject
 {
 private:
-	Vector2f _currentPosition = {};
-	Vector2i _spriteSize = {};
-	SDL_Texture* _texture = nullptr;
-	bool _isRendering = true;
 	bool _isAlive = true;
-	float _health = 100.0f; 
+	float _health = 100.0f;
+	float _maxHealth = 100.0f; 
 
 public:
-	Player();
 	Player(const Vector2f& pStartPosition, const std::string& pfilePath, const std::shared_ptr<GFX> pGFX, const Vector2i& pSpriteSize = { 32, 32 });
 	~Player();
 
-	const Vector2f getCurrentPosition() const;
-	const Vector2i getSpriteSize() const;
+
 	const float getHealth() const; 
 	const float getIsAlive() const;
 
-	void setCurrentPositionX(const float pX);
-	void setCurrentPositionY(const float pY);
+
 	void setHealth(const float pAmount); 
 	void setIsAlive(const bool pIsAlive); 
 
-	void createTexture(const std::string& pFilePath, const std::shared_ptr<GFX> pGFX);
-	void render(const std::shared_ptr<GFX> pGFX);
+	void render(const std::shared_ptr<GFX> PGFX); 
+
+
 };
 
 
@@ -66,6 +89,7 @@ class MyGame : public AbstractGame {
 
 		std::vector<Vector2f> _damageObjects;
 		Player* _playerCharacter = nullptr;
+		Reticle* _reticle = nullptr; 
 
 
 		void createGameObjects(); 
@@ -76,7 +100,8 @@ class MyGame : public AbstractGame {
 		void render();
 		void renderUI();
 
-		void detectGameAIDamageCollisons(std::vector<Vector2f>& pDamageObjectPositions);
+		void detectPlayerAndEnemyCollision();
+		void fireAtEnemies();
 		void renderSpaceRocks(const std::string& filePath); 
 
 
