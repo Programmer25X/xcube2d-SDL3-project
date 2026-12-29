@@ -84,14 +84,15 @@ class MyGame : public AbstractGame {
 		std::vector<std::shared_ptr<SpaceRocks>> _spaceRocks;
 
 		/* GAMEPLAY */
-		int _score, _numberOfAsteroids, lives;
+		int _maxNumberOfAsteriods, _numberOfAsteroids;
 		bool _isGameCompleted = false; 
+		bool _isReplaying = true; 
 
 		std::vector<Vector2f> _damageObjects;
 		Player* _playerCharacter = nullptr;
 		Reticle* _reticle = nullptr; 
 
-
+		void deleteGameObjects(); 
 		void createGameObjects(); 
 		void renderBackground(); 
 

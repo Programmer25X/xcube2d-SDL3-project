@@ -159,111 +159,146 @@ void Player::render(const std::shared_ptr<GFX> pGFX)
 // ======================== MyGame Class for the GAME DEMO =============================== //
 // ======================================================================================= //
 
-MyGame::MyGame() : AbstractGame(), _score(0), lives(3), _numberOfAsteroids(8), _isGameCompleted(false), _colllisonBox(5, 5, 64, 30) {
-	TTF_Font* font = ResourceManager::loadFont("res/fonts/arial.ttf", 72);
+MyGame::MyGame() : AbstractGame(), _maxNumberOfAsteriods(8), _numberOfAsteroids(8), _isGameCompleted(false), _isReplaying(false), _colllisonBox(5, 5, 64, 30) 
+{
+	//TTF_Font* font = ResourceManager::loadFont("res/fonts/arial.ttf", 32);
+	TTF_Font* font = ResourceManager::loadFont("res/fonts/Press_Start_2P/PressStart2P-Regular.ttf", 24);
+
+
 	gfx->useFont(font);
 	gfx->setVerticalSync(true); 
-
 	createGameObjects(); 
 }
 
 MyGame::~MyGame() 
 {
-	if (_playerCharacter != nullptr)
-	{
-		delete _playerCharacter;
-		_playerCharacter = nullptr; 
-	}
-
-	if (_reticle != nullptr)
-	{
-		delete _reticle;
-		_reticle = nullptr; 
-	}
+	deleteGameObjects(); 
 }
 
-void MyGame::handleKeyEvents() {
+void MyGame::handleKeyEvents() 
+{
 	const unsigned int SPEED = 7;
 
-	if (eventSystem->isPressed(Key::W)) 
+	if (!_isGameCompleted)
 	{
-		if (_playerCharacter->getCurrentPosition().y > _playerCharacter->getSpriteSize().y)
+		if (gfx != nullptr)
 		{
-			_velocity.y = -SPEED;
+			if (eventSystem->isPressed(Key::W))
+			{
+				if (_playerCharacter->getCurrentPosition().y > _playerCharacter->getSpriteSize().y)
+				{
+					_velocity.y = -SPEED;
+				}
+			}
+
+			if (eventSystem->isPressed(Key::S))
+			{
+				if (_playerCharacter->getCurrentPosition().y < gfx->getCurrentWindowSize().h - _playerCharacter->getSpriteSize().y)
+				{
+					_velocity.y = SPEED;
+				}
+			}
+
+			if (eventSystem->isPressed(Key::A)) {
+
+				if (_playerCharacter->getCurrentPosition().x > 0)
+				{
+					_velocity.x = -SPEED;
+				}
+			}
+
+			if (eventSystem->isPressed(Key::D))
+			{
+				if (_playerCharacter->getCurrentPosition().x < gfx->getCurrentWindowSize().w - _playerCharacter->getSpriteSize().x)
+				{
+					_velocity.x = SPEED;
+				}
+			}
+		}
+
+		if (eventSystem->isPressed(Mouse::BTN_LEFT))
+		{
+			fireAtEnemies();
 		}
 	}
-
-	if (eventSystem->isPressed(Key::S)) 
+	else
 	{
-		if (_playerCharacter->getCurrentPosition().y < gfx->getCurrentWindowSize().h - _playerCharacter->getSpriteSize().y)
+		if (!_isReplaying && eventSystem->isPressed(Key::SPACE))
 		{
-			_velocity.y = SPEED;
+			_isReplaying = true;
 		}
-	}
-
-	if (eventSystem->isPressed(Key::A)) {
-
-		if (_playerCharacter->getCurrentPosition().x > 0)
-		{
-			_velocity.x = -SPEED;
-		}
-	}
-
-	if (eventSystem->isPressed(Key::D)) 
-	{
-		if (_playerCharacter->getCurrentPosition().x < gfx->getCurrentWindowSize().w - _playerCharacter->getSpriteSize().x)
-		{
-			_velocity.x = SPEED;
-		}
-	}
-
-	if (eventSystem->isPressed(Mouse::BTN_LEFT))
-	{
-		fireAtEnemies(); 
 	}
 }
 
-void MyGame::update() 
+void MyGame::update()
 {
-	if (_isGameCompleted) return; 
-
-	_playerCharacter->setCurrentPositionX(_playerCharacter->getCurrentPosition().x + _velocity.x);
-	_playerCharacter->setCurrentPositionY(_playerCharacter->getCurrentPosition().y + _velocity.y);
-
-	_reticle->setCurrentPositionX(eventSystem->getMousePos().x - _reticle->getSpriteSize().x/2);
-	_reticle->setCurrentPositionY(eventSystem->getMousePos().y - _reticle->getSpriteSize().y/1.5);
-
-	_colllisonBox.x = _playerCharacter->getCurrentPosition().x;
-	_colllisonBox.y = _playerCharacter->getCurrentPosition().y;
-
-	for (auto& rock : _spaceRocks) {
-		if (rock->isAlive && _colllisonBox.contains(rock->position)) 
+	if (_isReplaying)
+	{
+		for (auto& rock : _spaceRocks)
 		{
-			_score += 200;
 			rock->isAlive = false;
 			_numberOfAsteroids--;
 		}
+
+		deleteGameObjects();
+		mySystem->destroyGameAI();
+
+		createGameObjects();
+
+		_isGameCompleted = false;
+		_isReplaying = false;
 	}
 
-	if (_numberOfAsteroids == 0 || !_playerCharacter->getIsAlive()) _isGameCompleted = true;
+	if (!_isGameCompleted)
+	{
+		// Checking if the game has been won or lost 
+		if (!_isGameCompleted && (_numberOfAsteroids == 0 || !_playerCharacter->getIsAlive()))
+		{
+			_isGameCompleted = true;
+		}
 
-	detectPlayerAndEnemyCollision();
-	mySystem->updateGameAI(Vector2f(_colllisonBox.x, _colllisonBox.y));
+		// Updating player character and the collsion box
+		_playerCharacter->setCurrentPositionX(_playerCharacter->getCurrentPosition().x + _velocity.x);
+		_playerCharacter->setCurrentPositionY(_playerCharacter->getCurrentPosition().y + _velocity.y);
+		_colllisonBox.x = _playerCharacter->getCurrentPosition().x;
+		_colllisonBox.y = _playerCharacter->getCurrentPosition().y;
 
-	_velocity.x = 0;
-	_velocity.y = 0;
+		// Updating the reticle on the GUI
+		_reticle->setCurrentPositionX(eventSystem->getMousePos().x - _reticle->getSpriteSize().x / 2);
+		_reticle->setCurrentPositionY(eventSystem->getMousePos().y - _reticle->getSpriteSize().y / 1.5);
+
+		// Collision detection between the player character and space rocks 
+		for (auto& rock : _spaceRocks) {
+			if (rock->isAlive && _colllisonBox.contains(rock->position))
+			{
+				rock->isAlive = false;
+				_numberOfAsteroids--;
+			}
+		}
+
+		// Collision detection between the player character and alien AI entities 
+		detectPlayerAndEnemyCollision();
+		mySystem->updateGameAI(Vector2f(_colllisonBox.x, _colllisonBox.y));
+
+		_velocity.x = 0;
+		_velocity.y = 0;
+	}
 }
 
 void MyGame::render() 
 {
 	if (gfx == nullptr) return;
 
+	// Rendering the background 
 	renderBackground();
 
+	// Rendering the space rocks 
 	renderSpaceRocks("res/images/pixil-frame-051-27.png"); 
 
+	// Rendering the AI entities
 	mySystem->renderGameAI(gfx);
 
+	// Rendering player character and the collison box
 	if (_playerCharacter != nullptr && _playerCharacter->getIsAlive())
 	{
 		gfx->setDrawColor(SDL_COLOR_RED);
@@ -271,6 +306,7 @@ void MyGame::render()
 		_playerCharacter->render(gfx);
 	}
 
+	// Rendering the reticle on the GUI
 	if (_reticle != nullptr) _reticle->render(gfx);
 
 }
@@ -279,35 +315,61 @@ void MyGame::renderUI()
 {
 	if (gfx == nullptr) return;
 
-	gfx->setDrawColor(SDL_COLOR_AQUA);
-	std::string scoreStr = std::to_string(_score);
-	gfx->drawText(scoreStr, 780 - scoreStr.length() * 50, 25);
+	gfx->setDrawColor(SDL_COLOR_WHITE);
+	std::string rocksRemainingStr = std::to_string(_numberOfAsteroids) + "/" + std::to_string(_maxNumberOfAsteriods);
+	gfx->drawText("COLLECT THE SPACE ROCKS", 120, 25); 
+	gfx->drawText(rocksRemainingStr, 500 - rocksRemainingStr.length() * 50, 60);
 
 	if (_isGameCompleted)
 	{
 		if (_playerCharacter->getIsAlive())
 		{
-			gfx->drawText("YOU WON", 250, 500);
+			gfx->drawText("YOU WON!", 300, 500);
 		}
 		else
 		{
-			gfx->drawText("YOU LOST", 250, 500);
+			gfx->drawText("YOU LOST!" , 300, 500);
 		}
+
+		gfx->drawText("PRESS SPACE TO REPLAY", 150, 550);
+
+	}
+}
+
+void MyGame::deleteGameObjects()
+{
+
+	if (_playerCharacter != nullptr)
+	{
+		delete _playerCharacter;
+		_playerCharacter = nullptr;
+	}
+
+	if (_reticle != nullptr)
+	{
+		delete _reticle;
+		_reticle = nullptr;
 	}
 }
 
 void MyGame::createGameObjects()
 {
 	// Space Rocks
-	for (int i = 0; i < _numberOfAsteroids; i++) {
+	for (_numberOfAsteroids = 0; _numberOfAsteroids < _maxNumberOfAsteriods; _numberOfAsteroids++) {
 		std::shared_ptr<SpaceRocks> spaceRock = std::make_shared<SpaceRocks>();
 		spaceRock->isAlive = true;
-		spaceRock->position = Point2(getRandom(0, 750), getRandom(0, 550));
+		spaceRock->position = Point2(getRandom(200, 750), getRandom(0, 550));
 		_spaceRocks.push_back(spaceRock);
 	}
 
 	// Player Character
 	_playerCharacter = new (std::nothrow) Player(Vector2f({ 10.0f, 10.0f }), "res/images/red_ufo.png", gfx, Vector2i(64, 20));
+	
+	if (_playerCharacter != nullptr)
+	{
+		_colllisonBox.x = _playerCharacter->getCurrentPosition().x;
+		_colllisonBox.y = _playerCharacter->getCurrentPosition().y;
+	}
 
 	// Reticle
 	_reticle = new (std::nothrow) Reticle(Vector2f({ 30.0f, 30.0f }), "res/images/Reticle.png", gfx, Vector2i(32, 32));
@@ -316,7 +378,7 @@ void MyGame::createGameObjects()
 	std::vector<Vector2f> aiPosition1 = { Vector2f(200, 200), Vector2f(250, 100), Vector2f(300, 300), Vector2f(150, 500)};
 	std::vector<Vector2f> aiPosition2 = { Vector2f(100, 400), Vector2f(300, 700), Vector2f(500, 900)};
 
-	std::vector<Vector2f> aiWaypoints1 = { Vector2f(200, 50), Vector2f(600, 50), Vector2f(600, 550), Vector2f(200, 550) };
+	std::vector<Vector2f> aiWaypoints1 = { Vector2f(200, 150), Vector2f(600, 150), Vector2f(600, 400), Vector2f(200, 400) };
 	std::vector<Vector2f> aiWaypoints2 = { Vector2f(300, 300), Vector2f(500, 500), Vector2f(700, 300), Vector2f(500, 100) };
 
 	std::vector<std::string> aiTextures = { { "res/images/IDLE.png" },{"res/images/IDLE-1.png"}};

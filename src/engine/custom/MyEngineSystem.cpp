@@ -622,7 +622,7 @@ void MyEngineSystem::renderAIHealthBars(std::shared_ptr<GraphicsEngine> pGFX)
 {
 	if (!_updateGameAI) return;
 
-	if (pGFX == nullptr)
+	if (pGFX == nullptr) // Checks if the graphics system esists
 	{
 		printf("\nERROR:: GRAPHICS ENGINE NULL\n");
 		return;
@@ -630,9 +630,9 @@ void MyEngineSystem::renderAIHealthBars(std::shared_ptr<GraphicsEngine> pGFX)
 
 	for (AI* aiEntity : _aiEntities)
 	{
-		if (aiEntity != nullptr)
+		if (aiEntity != nullptr) // Checks the AI entity exists 
 		{
-			if (aiEntity->getIsAlive())
+			if (aiEntity->getIsAlive()) // Checks the AI entity is alive/active 
 			{
 				SDL_Rect hpBar({ 0, 0, 0, 0 });
 				SDL_Color hpBarColour = { 0, 255, 0, 0 };
@@ -644,7 +644,7 @@ void MyEngineSystem::renderAIHealthBars(std::shared_ptr<GraphicsEngine> pGFX)
 				else if (aiEntity->getCurrentHealth() <= aiEntity->getMaxHealth() * 0.5f && aiEntity->getCurrentHealth() > aiEntity->getMaxHealth() * 0.25f) hpBarColour = { 255, 255, 0, 255 }; // Amber/Yellow
 				else hpBarColour = { 255, 0, 0, 255 }; // Red
 
-				pGFX->drawRect(&hpBar, hpBarColour);
+				pGFX->drawRect(&hpBar, hpBarColour); // Draws the health bar
 			}
 		}
 		else
