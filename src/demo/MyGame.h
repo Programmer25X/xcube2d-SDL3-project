@@ -87,6 +87,8 @@ class MyGame : public AbstractGame {
 		int _maxNumberOfAsteriods, _numberOfAsteroids;
 		bool _isGameCompleted = false; 
 		bool _isReplaying = true; 
+		unsigned int _nextShotTime = 0; 
+		const unsigned int _PC_FIRE_DELAY = 200;
 
 		std::vector<Vector2f> _damageObjects;
 		Player* _playerCharacter = nullptr;

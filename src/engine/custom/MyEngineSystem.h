@@ -107,17 +107,17 @@ public:
 	const std::vector<SDL_Texture*> getAITextures() const;
 	const std::vector<std::string> getAISurfaceFileNames() const; 
 
-	void addTextures(std::vector<std::string>& pTextures, std::shared_ptr<GraphicsEngine> pGFX); // Creates textures from image files located in the build directory
+	void addTextures(std::vector<std::string>& pTextures, const std::shared_ptr<GraphicsEngine> pGFX); // Creates textures from image files located in the build directory
 	void displayCachedTexturesInformation(); // Displays the information for the cached textures in the console
 	void destroyAITextures(); // Destroys the cachd AI textures to prevent memory leaks
 
 	void createGameAI(const unsigned int pNumberOfAI, const std::vector<Vector2f>& pStartPositions, const Vector2f& pTarget, const std::vector<Vector2f> pWaypoints, const unsigned int pTextureID, const Vector2i& pSpriteSize = Vector2i(32, 32), const float pSpeed = 2.0f, const AI_States& pState = AI_States::Idle); // Creating AI entities with waypoints
 
-	void updateGameAI(Vector2f& pTargetPosition); // Updates each game AI entity during runtime
+	void updateGameAI(const Vector2f& pTargetPosition); // Updates each game AI entity during runtime
 	void displayGameAIInformation(); // Displays the information of each game AI entity in the console
 	void destroyGameAI(); // Destroys each game AI entity to prevent memory leaks
-	void renderGameAI(std::shared_ptr<GraphicsEngine> pGFX); // Renders each game AI entity on screen using the graphics system
-	void renderAIHealthBars(std::shared_ptr<GraphicsEngine> pGFX); // Renders each AI entity health bar on screen using the graphics system
+	void renderGameAI(const std::shared_ptr<GraphicsEngine> pGFX); // Renders each game AI entity on screen using the graphics system
+	void renderAIHealthBars(const std::shared_ptr<GraphicsEngine> pGFX); // Renders each AI entity health bar on screen using the graphics system
 };
 
 

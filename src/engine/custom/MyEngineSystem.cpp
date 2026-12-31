@@ -189,11 +189,15 @@ const float AI::getMaxHealth() const { return _maxHealth; }
 const bool AI::getIsAlive() const { return _isAlive; } 
 
 /// <summary>
-/// Gets the AI entity's textureID
+/// Gets the AI entity's texture ID
 /// </summary>
 /// <returns></returns>
 const unsigned int AI::getTextureID() const { return _textureID; }
 
+/// <summary>
+/// Gets the AI entity's sprite size
+/// </summary>
+/// <returns></returns>
 const Vector2i AI::getSpriteSize() const { return _spriteSize; }
 
 
@@ -267,16 +271,21 @@ void AI::setCurrentHealth(const float pCurrentHealth) { _currentHealth = pCurren
 void AI::setMaxHealth(const float pMaxHealth) { _maxHealth = pMaxHealth; }
 
 /// <summary>
-/// // Sets if the AI entity us alive
+/// // Sets if the AI entity is alive
 /// </summary>
 /// <param name="pIsAlive"></param>
 void AI::setIsAlive(const bool pIsAlive) { _isAlive = pIsAlive; }
 
 /// <summary>
-/// Sets the AI entity's textureID
+/// Sets the AI entity's texture ID
 /// </summary>
 /// <param name="pTextureID"></param>
 void AI::setTextureID(const unsigned int pTextureID) { _textureID = pTextureID; }
+
+/// <summary>
+/// Sets the AI entity's sprite size
+/// </summary>
+/// <param name="pSpriteSize"></param>
 
 void AI::setSpriteSize(const Vector2i& pSpriteSize) { _spriteSize.x = std::abs(pSpriteSize.x); _spriteSize.y = std::abs(pSpriteSize.y); }
 
@@ -311,7 +320,7 @@ const std::vector<std::string> MyEngineSystem::getAISurfaceFileNames() const { r
 /// </summary>
 /// <param name="pTextures"></param>
 /// <param name="pGFX"></param>
-void MyEngineSystem::addTextures(std::vector<std::string>& pTextures, std::shared_ptr<GraphicsEngine> pGFX)
+void MyEngineSystem::addTextures(std::vector<std::string>& pTextures, const std::shared_ptr<GraphicsEngine> pGFX)
 {
 	if (pGFX == nullptr) // Checks if the graphics system esists 
 	{
@@ -468,7 +477,7 @@ void MyEngineSystem::createGameAI(const unsigned int pNumberOfAI, const std::vec
 /// Updates AI inside the game loop, updating their current target and behaviours if needed
 /// </summary>
 /// <param name="pGFX"></param>
-void MyEngineSystem::updateGameAI(Vector2f& pTargetPosition)
+void MyEngineSystem::updateGameAI(const Vector2f& pTargetPosition)
 {
 	if (!_updateGameAI) // Checks if the game AI are not being updated
 	{
@@ -569,7 +578,7 @@ void MyEngineSystem::destroyGameAI()
 /// Renders each game AI entity on screen using the graphics system
 /// </summary>
 /// <param name="pGFX"></param>
-void MyEngineSystem::renderGameAI(std::shared_ptr<GraphicsEngine> pGFX)
+void MyEngineSystem::renderGameAI(const std::shared_ptr<GraphicsEngine> pGFX)
 {
 	if (!_updateGameAI) return; 
 
@@ -618,7 +627,7 @@ void MyEngineSystem::renderGameAI(std::shared_ptr<GraphicsEngine> pGFX)
 	renderAIHealthBars(pGFX); 
 }
 
-void MyEngineSystem::renderAIHealthBars(std::shared_ptr<GraphicsEngine> pGFX)
+void MyEngineSystem::renderAIHealthBars(const std::shared_ptr<GraphicsEngine> pGFX)
 {
 	if (!_updateGameAI) return;
 
@@ -641,7 +650,8 @@ void MyEngineSystem::renderAIHealthBars(std::shared_ptr<GraphicsEngine> pGFX)
 				hpBar.y = aiEntity->getCurrentPosition().y - 10.0f;
 
 				if (aiEntity->getCurrentHealth() > aiEntity->getMaxHealth() * 0.5f) hpBarColour = { 0, 255, 0, 255 }; // Green
-				else if (aiEntity->getCurrentHealth() <= aiEntity->getMaxHealth() * 0.5f && aiEntity->getCurrentHealth() > aiEntity->getMaxHealth() * 0.25f) hpBarColour = { 255, 255, 0, 255 }; // Amber/Yellow
+				else if (aiEntity->getCurrentHealth() <= aiEntity->getMaxHealth() * 0.5f &&
+					aiEntity->getCurrentHealth() > aiEntity->getMaxHealth() * 0.25f) hpBarColour = { 255, 255, 0, 255 }; // Amber/Yellow
 				else hpBarColour = { 255, 0, 0, 255 }; // Red
 
 				pGFX->drawRect(&hpBar, hpBarColour); // Draws the health bar

@@ -1,4 +1,5 @@
 #include "MyGame.h"
+#include "../engine/Timer.h"
 
 
 // ======================================================================================= //
@@ -161,12 +162,13 @@ void Player::render(const std::shared_ptr<GFX> pGFX)
 
 MyGame::MyGame() : AbstractGame(), _maxNumberOfAsteriods(8), _numberOfAsteroids(8), _isGameCompleted(false), _isReplaying(false), _colllisonBox(5, 5, 64, 30) 
 {
-	//TTF_Font* font = ResourceManager::loadFont("res/fonts/arial.ttf", 32);
 	TTF_Font* font = ResourceManager::loadFont("res/fonts/Press_Start_2P/PressStart2P-Regular.ttf", 24);
-
+	MIX_Audio* backgroundMusic = ResourceManager::loadMP3("res/audio/149069__burning-mir__resonating-very-far-away.mp3");
 
 	gfx->useFont(font);
 	gfx->setVerticalSync(true); 
+	sfx->playMP3(backgroundMusic, -1); 
+
 	createGameObjects(); 
 }
 
@@ -218,7 +220,11 @@ void MyGame::handleKeyEvents()
 
 		if (eventSystem->isPressed(Mouse::BTN_LEFT))
 		{
-			fireAtEnemies();
+			if (SDL_GetTicks() >= _nextShotTime)
+			{
+				_nextShotTime = SDL_GetTicks() + _PC_FIRE_DELAY;
+				fireAtEnemies();
+			}
 		}
 	}
 	else
@@ -271,6 +277,12 @@ void MyGame::update()
 		for (auto& rock : _spaceRocks) {
 			if (rock->isAlive && _colllisonBox.contains(rock->position))
 			{
+				if (sfx != nullptr)
+				{
+					MIX_Audio* collectionSound = ResourceManager::loadMP3("res/audio/794489__gobbe57__coin-pickup.wav");
+					sfx->playSound(collectionSound);
+				}
+
 				rock->isAlive = false;
 				_numberOfAsteroids--;
 			}
@@ -358,7 +370,7 @@ void MyGame::createGameObjects()
 	for (_numberOfAsteroids = 0; _numberOfAsteroids < _maxNumberOfAsteriods; _numberOfAsteroids++) {
 		std::shared_ptr<SpaceRocks> spaceRock = std::make_shared<SpaceRocks>();
 		spaceRock->isAlive = true;
-		spaceRock->position = Point2(getRandom(200, 750), getRandom(0, 550));
+		spaceRock->position = Point2(getRandom(200, 750), getRandom(150, 500));
 		_spaceRocks.push_back(spaceRock);
 	}
 
@@ -386,7 +398,7 @@ void MyGame::createGameObjects()
 
 	mySystem->createGameAI(4, aiPosition1, Vector2f(_colllisonBox.x, _colllisonBox.y), aiWaypoints1, 0, Vector2i(32, 32), 2.0f);
 	mySystem->createGameAI(3, aiPosition2, Vector2f(_colllisonBox.x, _colllisonBox.y), aiWaypoints2, 1, Vector2i(32, 32), 4.0f);
-
+	 
 	mySystem->displayGameAIInformation();
 }
 
@@ -443,6 +455,9 @@ void MyGame::detectPlayerAndEnemyCollision()
 
 void MyGame::fireAtEnemies()
 {
+	MIX_Audio* fireSound = ResourceManager::loadMP3("res/audio/878328__qvantor__8-bit-laser-shot.wav");
+	sfx->playSound(fireSound);
+
 	const SDL_FRect RETICLE_RECT = { _reticle->getCurrentPosition().x, _reticle->getCurrentPosition().y, _reticle->getSpriteSize().x, _reticle->getSpriteSize().y };
 
 	for (AI* aiEntity : mySystem->getAIEntities())
@@ -455,7 +470,7 @@ void MyGame::fireAtEnemies()
 
 				if (SDL_HasRectIntersectionFloat(&AI_RECT, &RETICLE_RECT))
 				{
-					aiEntity->setCurrentHealth(aiEntity->getCurrentHealth() - 2.0f);
+					aiEntity->setCurrentHealth(aiEntity->getCurrentHealth() - 10.0f);
 
 					if (aiEntity->getCurrentHealth() <= 0.0f)
 					{
